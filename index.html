@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Darija Study App</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f0e0c;--surface:#1a1916;--surface2:#242220;--border:#2e2c29;--gold:#c9a84c;--gold-light:#e8c97a;--gold-dim:#7a6230;--text:#f0ece4;--muted:#8a8680;--muted2:#5a5855;--green:#4caf7d;--red:#e05a5a;--teal:#4cb8af;--teal-dim:#2a6b66;--radius:12px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;}
+.app{display:grid;grid-template-rows:auto 1fr;min-height:100vh;}
+header{padding:1rem 1.5rem;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);}
+.logo{font-family:'Fraunces',serif;font-size:1.3rem;color:var(--gold);}
+.logo span{color:var(--muted);font-size:0.85rem;font-family:'DM Sans',sans-serif;margin-left:8px;}
+.xp-bar{display:flex;align-items:center;gap:10px;}
+.xp-label{font-size:12px;color:var(--muted);}
+.xp-track{width:100px;height:5px;background:var(--surface2);border-radius:3px;overflow:hidden;}
+.xp-fill{height:100%;background:var(--gold);border-radius:3px;transition:width 0.4s ease;}
+.xp-count{font-size:13px;color:var(--gold);font-weight:500;}
+main{padding:1.5rem;max-width:960px;margin:0 auto;width:100%;}
+.nav{display:flex;gap:6px;margin-bottom:1.5rem;flex-wrap:wrap;}
+.nav-btn{padding:8px 16px;border-radius:30px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all 0.2s;}
+.nav-btn:hover{border-color:var(--gold-dim);color:var(--gold-light);}
+.nav-btn.active{background:var(--gold);color:var(--bg);border-color:var(--gold);font-weight:500;}
+.nav-btn.jw{border-color:var(--teal-dim);color:var(--teal);}
+.nav-btn.jw.active{background:var(--teal);color:var(--bg);border-color:var(--teal);}
+.level-row{display:flex;gap:6px;margin-bottom:1.5rem;align-items:center;flex-wrap:wrap;}
+.level-label{font-size:12px;color:var(--muted);margin-right:4px;}
+.lvl-btn{padding:4px 12px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;transition:all 0.2s;}
+.lvl-btn.active{border-color:var(--gold-dim);color:var(--gold-light);background:rgba(201,168,76,0.1);}
+.panel{display:none;}
+.panel.active{display:block;}
+
+/* FLASHCARDS */
+.fc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.2rem;}
+.fc-progress{font-size:13px;color:var(--muted);}
+.fc-controls{display:flex;gap:8px;}
+.btn-sm{padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.btn-sm:hover{border-color:var(--gold-dim);color:var(--gold-light);}
+.fc-card-wrap{perspective:1000px;margin:0 auto 1.5rem;max-width:480px;height:280px;cursor:pointer;}
+.fc-card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 0.5s cubic-bezier(.4,0,.2,1);}
+.fc-card.flipped{transform:rotateY(180deg);}
+.fc-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:2rem;}
+.fc-front{background:var(--surface);}
+.fc-back{background:var(--surface2);transform:rotateY(180deg);}
+.fc-emoji{font-size:48px;}
+.fc-word{font-family:'Fraunces',serif;font-size:1.8rem;color:var(--text);}
+.fc-hint{font-size:12px;color:var(--muted2);}
+.fc-arabic{font-size:2rem;direction:rtl;color:var(--gold-light);font-weight:300;}
+.fc-roman{font-size:1rem;color:var(--muted);font-style:italic;}
+.fc-en-back{font-size:0.9rem;color:var(--muted);}
+.fc-cat{font-size:11px;padding:2px 8px;border-radius:10px;background:rgba(201,168,76,0.12);color:var(--gold-dim);}
+.fc-nav{display:flex;justify-content:center;gap:12px;}
+.fc-btn{padding:10px 28px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:all 0.2s;}
+.fc-btn.knew{border-color:var(--green);color:var(--green);}
+.fc-btn.knew:hover{background:rgba(76,175,125,0.1);}
+.fc-btn.skip{border-color:var(--red);color:var(--red);}
+.fc-btn.skip:hover{background:rgba(224,90,90,0.1);}
+.fc-known-bar{margin-top:1rem;text-align:center;font-size:12px;color:var(--muted);}
+
+/* QUIZ */
+.quiz-q{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;text-align:center;margin-bottom:1.2rem;}
+.quiz-emoji{font-size:48px;margin-bottom:0.5rem;}
+.quiz-prompt{font-family:'Fraunces',serif;font-size:1.4rem;margin-bottom:0.3rem;}
+.quiz-sub{font-size:13px;color:var(--muted);}
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem;}
+.quiz-opt{padding:14px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;text-align:left;transition:all 0.2s;}
+.quiz-opt:hover:not(:disabled){border-color:var(--gold-dim);background:var(--surface2);}
+.quiz-opt.correct{border-color:var(--green);background:rgba(76,175,125,0.12);color:var(--green);}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(224,90,90,0.1);color:var(--red);}
+.quiz-opt:disabled{cursor:default;}
+.quiz-feedback{text-align:center;padding:12px;border-radius:8px;font-size:14px;margin-bottom:1rem;}
+.quiz-feedback.good{background:rgba(76,175,125,0.1);color:var(--green);border:1px solid rgba(76,175,125,0.2);}
+.quiz-feedback.bad{background:rgba(224,90,90,0.08);color:var(--red);border:1px solid rgba(224,90,90,0.2);}
+.quiz-next{display:block;margin:0 auto;padding:10px 32px;border-radius:10px;border:1px solid var(--gold-dim);background:transparent;color:var(--gold-light);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;}
+.quiz-score{font-size:13px;color:var(--muted);margin-bottom:1rem;display:flex;gap:16px;flex-wrap:wrap;}
+.quiz-score span{color:var(--text);font-weight:500;}
+
+/* FIB */
+.fib-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;margin-bottom:1.2rem;}
+.fib-sentence{font-family:'Fraunces',serif;font-size:1.2rem;color:var(--text);margin-bottom:1rem;line-height:1.6;text-align:center;direction:rtl;}
+.fib-english{font-size:13px;color:var(--muted);margin-bottom:1.2rem;text-align:center;}
+.fib-input-row{display:flex;gap:8px;max-width:380px;margin:0 auto;}
+.fib-input{flex:1;padding:10px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s;}
+.fib-input:focus{border-color:var(--gold-dim);}
+.fib-input.correct{border-color:var(--green);}
+.fib-input.wrong{border-color:var(--red);}
+.fib-submit{padding:10px 18px;border-radius:8px;border:1px solid var(--gold-dim);background:transparent;color:var(--gold-light);font-family:'DM Sans',sans-serif;cursor:pointer;font-size:13px;white-space:nowrap;}
+.fib-result{text-align:center;margin-top:1rem;font-size:13px;min-height:22px;}
+.fib-hint-btn{display:block;margin:8px auto 0;background:none;border:none;color:var(--muted2);font-size:12px;cursor:pointer;text-decoration:underline;font-family:'DM Sans',sans-serif;}
+
+/* SENTENCE BUILDER */
+.sb-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;margin-bottom:1.2rem;}
+.sb-word-display{text-align:center;margin-bottom:1.5rem;}
+.sb-word{font-family:'Fraunces',serif;font-size:2rem;color:var(--gold-light);}
+.sb-arabic-word{font-size:1.5rem;direction:rtl;color:var(--text);margin:4px 0;}
+.sb-roman{font-size:1rem;color:var(--muted);font-style:italic;}
+.sb-en{font-size:0.85rem;color:var(--muted2);}
+.sb-instructions{font-size:13px;color:var(--muted);margin-bottom:1rem;text-align:center;}
+.sb-textarea{width:100%;padding:12px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;min-height:80px;resize:vertical;outline:none;transition:border-color 0.2s;}
+.sb-textarea:focus{border-color:var(--gold-dim);}
+.sb-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.sb-submit{padding:10px 22px;border-radius:8px;border:1px solid var(--gold-dim);background:rgba(201,168,76,0.08);color:var(--gold-light);font-family:'DM Sans',sans-serif;cursor:pointer;font-size:14px;}
+.sb-submit:hover{background:rgba(201,168,76,0.18);}
+.sb-example-btn,.sb-next{padding:10px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;cursor:pointer;font-size:13px;}
+.sb-feedback{margin-top:1rem;padding:1rem 1.2rem;border-radius:10px;border:1px solid var(--border);background:var(--surface2);font-size:14px;line-height:1.7;}
+.fb-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;}
+.fb-score{font-size:1.2rem;font-weight:500;margin-bottom:8px;}
+.score-good{color:var(--green);}.score-ok{color:var(--gold-light);}.score-bad{color:var(--red);}
+.sb-loading{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;}
+.dot-anim{display:flex;gap:4px;}
+.dot-anim span{width:5px;height:5px;border-radius:50%;background:var(--gold);animation:bounce 1s infinite;}
+.dot-anim span:nth-child(2){animation-delay:0.15s;}
+.dot-anim span:nth-child(3){animation-delay:0.3s;}
+@keyframes bounce{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+
+/* STATS */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1.5rem;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem;}
+.stat-val{font-family:'Fraunces',serif;font-size:2rem;color:var(--gold-light);}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:2px;}
+.stat-bar{height:3px;background:var(--surface2);border-radius:2px;margin-top:8px;overflow:hidden;}
+.stat-bar-fill{height:100%;background:var(--gold);border-radius:2px;}
+.word-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+.word-pill{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:8px;}
+.pill-em{font-size:16px;}
+.pill-info{flex:1;min-width:0;}
+.pill-en{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pill-roman{font-size:11px;color:var(--muted);font-style:italic;}
+.pill-status{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.pill-status.known{background:var(--green);}
+.pill-status.learning{background:var(--gold);}
+.pill-status.new{background:var(--muted2);}
+.pill-lvl{font-size:10px;padding:1px 5px;border-radius:6px;background:var(--surface2);color:var(--muted2);}
+.btn-primary{padding:10px 24px;border-radius:10px;border:1px solid var(--gold-dim);background:rgba(201,168,76,0.08);color:var(--gold-light);font-family:'DM Sans',sans-serif;cursor:pointer;font-size:14px;}
+.section-title{font-family:'Fraunces',serif;font-size:1.1rem;color:var(--text);margin-bottom:0.8rem;}
+.divider{height:1px;background:var(--border);margin:1.2rem 0;}
+.legend{display:flex;gap:16px;margin-bottom:1rem;flex-wrap:wrap;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);}
+.legend-dot{width:8px;height:8px;border-radius:50%;}
+
+/* ══════════════════════════════
+   JW SPIRITUAL SECTION
+══════════════════════════════ */
+.jw-header{margin-bottom:1.5rem;}
+.jw-title{font-family:'Fraunces',serif;font-size:1.4rem;color:var(--teal);margin-bottom:0.3rem;}
+.jw-subtitle{font-size:13px;color:var(--muted);}
+.jw-cats{display:flex;gap:6px;margin-bottom:1.5rem;flex-wrap:wrap;}
+.jw-cat-btn{padding:5px 14px;border-radius:20px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+.jw-cat-btn:hover{border-color:var(--teal-dim);color:var(--teal);}
+.jw-cat-btn.active{background:rgba(76,184,175,0.12);border-color:var(--teal-dim);color:var(--teal);}
+.jw-mode-row{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap;}
+.jw-mode-btn{padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.2s;}
+.jw-mode-btn.active{background:rgba(76,184,175,0.12);border-color:var(--teal-dim);color:var(--teal);}
+/* phrase card (browse mode) */
+.jw-phrase-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;margin-bottom:10px;cursor:pointer;transition:border-color 0.2s;}
+.jw-phrase-card:hover{border-color:var(--teal-dim);}
+.jw-phrase-card.expanded{border-color:var(--teal-dim);background:var(--surface2);}
+.jw-phrase-source{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--teal-dim);margin-bottom:6px;}
+.jw-phrase-arabic{font-size:1.3rem;direction:rtl;color:var(--gold-light);font-weight:300;margin-bottom:4px;line-height:1.5;}
+.jw-phrase-roman{font-size:0.95rem;color:var(--muted);font-style:italic;margin-bottom:4px;}
+.jw-phrase-en{font-size:0.9rem;color:var(--text);}
+.jw-phrase-expand{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);display:none;}
+.jw-phrase-card.expanded .jw-phrase-expand{display:block;}
+.jw-phrase-notes{font-size:13px;color:var(--muted);line-height:1.6;}
+.jw-phrase-scripture{font-size:12px;color:var(--teal-dim);margin-top:6px;font-style:italic;}
+/* flip card mode */
+.jw-flip-wrap{perspective:1000px;margin:0 auto 1.5rem;max-width:520px;height:300px;cursor:pointer;}
+.jw-flip-card{width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 0.5s cubic-bezier(.4,0,.2,1);}
+.jw-flip-card.flipped{transform:rotateY(180deg);}
+.jw-flip-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);border:1px solid var(--teal-dim);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:2rem;text-align:center;}
+.jw-flip-front{background:var(--surface);}
+.jw-flip-back{background:var(--surface2);transform:rotateY(180deg);}
+.jw-flip-source{font-size:11px;color:var(--teal-dim);text-transform:uppercase;letter-spacing:0.07em;}
+.jw-flip-en{font-family:'Fraunces',serif;font-size:1.3rem;color:var(--text);line-height:1.4;}
+.jw-flip-hint{font-size:12px;color:var(--muted2);}
+.jw-flip-arabic{font-size:1.5rem;direction:rtl;color:var(--gold-light);line-height:1.5;}
+.jw-flip-roman{font-size:1rem;color:var(--muted);font-style:italic;}
+.jw-flip-notes{font-size:12px;color:var(--muted2);max-width:360px;}
+.jw-flip-nav{display:flex;justify-content:center;gap:12px;margin-bottom:1rem;}
+.jw-flip-btn{padding:10px 24px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer;transition:all 0.2s;}
+.jw-flip-btn.knew{border-color:var(--green);color:var(--green);}
+.jw-flip-btn.knew:hover{background:rgba(76,175,125,0.1);}
+.jw-flip-btn.skip{border-color:var(--teal);color:var(--teal);}
+.jw-flip-btn.skip:hover{background:rgba(76,184,175,0.1);}
+.jw-prog{font-size:13px;color:var(--muted);text-align:center;margin-bottom:0.8rem;}
+/* sentence practice */
+.jw-practice-card{background:var(--surface);border:1px solid var(--teal-dim);border-radius:var(--radius);padding:2rem;margin-bottom:1.2rem;}
+.jw-practice-prompt{font-size:14px;color:var(--muted);margin-bottom:0.8rem;text-align:center;}
+.jw-practice-phrase{font-family:'Fraunces',serif;font-size:1.2rem;color:var(--gold-light);text-align:center;margin-bottom:0.5rem;}
+.jw-practice-roman{font-size:0.9rem;color:var(--muted);font-style:italic;text-align:center;margin-bottom:1.2rem;}
+.jw-practice-textarea{width:100%;padding:12px 14px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;min-height:80px;resize:vertical;outline:none;transition:border-color 0.2s;}
+.jw-practice-textarea:focus{border-color:var(--teal-dim);}
+.jw-practice-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.jw-practice-submit{padding:10px 22px;border-radius:8px;border:1px solid var(--teal-dim);background:rgba(76,184,175,0.08);color:var(--teal);font-family:'DM Sans',sans-serif;cursor:pointer;font-size:14px;}
+.jw-practice-submit:hover{background:rgba(76,184,175,0.18);}
+.jw-practice-next{padding:10px 16px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-family:'DM Sans',sans-serif;cursor:pointer;font-size:13px;}
+.jw-search{flex:1;min-width:140px;padding:6px 12px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;}
+.jw-search:focus{border-color:var(--teal-dim);}
+.jw-search-row{display:flex;gap:8px;margin-bottom:1rem;align-items:center;}
+.jw-count{font-size:12px;color:var(--muted);}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="logo">دارجة <span>Darija Study · 300 words + Spiritual</span></div>
+  <div class="xp-bar">
+    <span class="xp-label">XP</span>
+    <div class="xp-track"><div class="xp-fill" id="xpFill" style="width:0%"></div></div>
+    <span class="xp-count" id="xpCount">0</span>
+  </div>
+</header>
+<main>
+  <div class="nav">
+    <button class="nav-btn active" onclick="showPanel('flashcards',this)">🃏 Flashcards</button>
+    <button class="nav-btn" onclick="showPanel('quiz',this)">❓ Quiz</button>
+    <button class="nav-btn" onclick="showPanel('fib',this)">✏️ Fill in Blank</button>
+    <button class="nav-btn" onclick="showPanel('sentence',this)">🤖 Sentence Builder</button>
+    <button class="nav-btn jw" onclick="showPanel('jw',this)">🕊️ Spiritual</button>
+    <button class="nav-btn" onclick="showPanel('stats',this)">📊 Progress</button>
+  </div>
+  <div class="level-row" id="levelRow">
+    <span class="level-label">Level:</span>
+    <button class="lvl-btn active" onclick="setLevel('all',this)">All (300)</button>
+    <button class="lvl-btn" onclick="setLevel('A2',this)">A2 (100)</button>
+    <button class="lvl-btn" onclick="setLevel('B1',this)">B1 (100)</button>
+    <button class="lvl-btn" onclick="setLevel('B2',this)">B2 (100)</button>
+  </div>
+
+  <!-- FLASHCARDS -->
+  <div class="panel active" id="panel-flashcards">
+    <div class="fc-header">
+      <span class="fc-progress" id="fc-prog">Card 1 / 0</span>
+      <div class="fc-controls">
+        <button class="btn-sm" onclick="shuffleFC()">⇄ Shuffle</button>
+        <button class="btn-sm" onclick="resetFC()">↺ Reset</button>
+      </div>
+    </div>
+    <div class="fc-card-wrap" onclick="flipCard()">
+      <div class="fc-card" id="fcCard">
+        <div class="fc-face fc-front">
+          <div class="fc-emoji" id="fc-emoji">🌟</div>
+          <div class="fc-word" id="fc-word">Loading...</div>
+          <div class="fc-cat" id="fc-cat"></div>
+          <div class="fc-hint">tap to reveal</div>
+        </div>
+        <div class="fc-face fc-back">
+          <div class="fc-arabic" id="fc-arabic"></div>
+          <div class="fc-roman" id="fc-roman"></div>
+          <div class="fc-en-back" id="fc-en-back"></div>
+          <div class="fc-cat" id="fc-cat2"></div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-nav">
+      <button class="fc-btn skip" onclick="rateCard(false)">✗ Still learning</button>
+      <button class="fc-btn knew" onclick="rateCard(true)">✓ I knew it!</button>
+    </div>
+    <div class="fc-known-bar" id="fc-known-bar"></div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="panel" id="panel-quiz">
+    <div class="quiz-score">
+      <div>Correct: <span id="q-correct">0</span></div>
+      <div>Wrong: <span id="q-wrong">0</span></div>
+      <div>Streak: <span id="q-streak">0</span> 🔥</div>
+    </div>
+    <div class="quiz-q">
+      <div class="quiz-emoji" id="q-emoji">❓</div>
+      <div class="quiz-prompt">What is the Darija for:</div>
+      <div class="quiz-sub" id="q-sub"></div>
+    </div>
+    <div class="quiz-options" id="q-options"></div>
+    <div class="quiz-feedback" id="q-feedback" style="display:none"></div>
+    <button class="quiz-next" id="q-next" style="display:none" onclick="nextQuiz()">Next →</button>
+  </div>
+
+  <!-- FILL IN THE BLANK -->
+  <div class="panel" id="panel-fib">
+    <div class="fib-card">
+      <div class="fib-english" id="fib-en-hint"></div>
+      <div class="fib-sentence" id="fib-sentence"></div>
+      <div class="fib-input-row">
+        <input class="fib-input" id="fib-input" placeholder="Type the missing word..." onkeydown="if(event.key==='Enter')checkFIB()">
+        <button class="fib-submit" onclick="checkFIB()">Check</button>
+      </div>
+      <div class="fib-result" id="fib-result"></div>
+      <button class="fib-hint-btn" onclick="showFIBHint()">Show hint</button>
+    </div>
+    <button class="btn-primary" onclick="nextFIB()" style="display:block;margin:0 auto;">Next →</button>
+  </div>
+
+  <!-- SENTENCE BUILDER -->
+  <div class="panel" id="panel-sentence">
+    <div class="sb-card">
+      <div class="sb-word-display">
+        <div class="sb-word" id="sb-emoji-word"></div>
+        <div class="sb-arabic-word" id="sb-arabic"></div>
+        <div class="sb-roman" id="sb-roman"></div>
+        <div class="sb-en" id="sb-en"></div>
+      </div>
+      <div class="sb-instructions">Write a sentence in Darija using this word. The AI will score and correct it!</div>
+      <textarea class="sb-textarea" id="sb-input" placeholder="e.g. ana bghit..."></textarea>
+      <div class="sb-actions">
+        <button class="sb-submit" onclick="submitSentence()">🤖 Get AI Feedback</button>
+        <button class="sb-example-btn" onclick="showSBExample()">Show example</button>
+        <button class="sb-next" onclick="nextSBWord()">Skip →</button>
+      </div>
+      <div id="sb-feedback-area"></div>
+    </div>
+  </div>
+
+  <!-- 🕊️ JW SPIRITUAL SECTION -->
+  <div class="panel" id="panel-jw">
+    <div class="jw-header">
+      <div class="jw-title">🕊️ Spiritual Darija</div>
+      <div class="jw-subtitle">Key sentences from Watchtower articles, Workbook, and field service — in Darija</div>
+    </div>
+    <div class="jw-mode-row">
+      <button class="jw-mode-btn active" onclick="setJWMode('browse',this)">📖 Browse</button>
+      <button class="jw-mode-btn" onclick="setJWMode('flip',this)">🃏 Flashcards</button>
+      <button class="jw-mode-btn" onclick="setJWMode('practice',this)">✏️ Practice</button>
+    </div>
+    <div class="jw-cats" id="jw-cats"></div>
+
+    <!-- Browse mode -->
+    <div id="jw-browse">
+      <div class="jw-search-row">
+        <input class="jw-search" id="jw-search" placeholder="Search phrases..." oninput="renderBrowse()">
+        <span class="jw-count" id="jw-count"></span>
+      </div>
+      <div id="jw-browse-list"></div>
+    </div>
+
+    <!-- Flip mode -->
+    <div id="jw-flip" style="display:none">
+      <div class="jw-prog" id="jw-flip-prog"></div>
+      <div class="jw-flip-wrap" onclick="flipJWCard()">
+        <div class="jw-flip-card" id="jwFlipCard">
+          <div class="jw-flip-face jw-flip-front">
+            <div class="jw-flip-source" id="jw-flip-src"></div>
+            <div class="jw-flip-en" id="jw-flip-en"></div>
+            <div class="jw-flip-hint">tap to reveal Darija</div>
+          </div>
+          <div class="jw-flip-face jw-flip-back">
+            <div class="jw-flip-arabic" id="jw-flip-arabic"></div>
+            <div class="jw-flip-roman" id="jw-flip-roman"></div>
+            <div class="jw-flip-notes" id="jw-flip-notes"></div>
+          </div>
+        </div>
+      </div>
+      <div class="jw-flip-nav">
+        <button class="jw-flip-btn skip" onclick="rateJW(false)">↺ Review again</button>
+        <button class="jw-flip-btn knew" onclick="rateJW(true)">✓ Got it!</button>
+      </div>
+    </div>
+
+    <!-- Practice mode -->
+    <div id="jw-practice" style="display:none">
+      <div class="jw-practice-card">
+        <div class="jw-practice-prompt">Translate this phrase into Darija:</div>
+        <div class="jw-practice-phrase" id="jp-en"></div>
+        <div class="jw-practice-roman" id="jp-src"></div>
+        <textarea class="jw-practice-textarea" id="jp-input" placeholder="Write the Darija phrase here (romanized or Arabic)..."></textarea>
+        <div class="jw-practice-actions">
+          <button class="jw-practice-submit" onclick="submitJWPractice()">🤖 Check with AI</button>
+          <button class="jw-practice-next" onclick="nextJWPractice()">Skip →</button>
+        </div>
+        <div id="jp-feedback"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="panel" id="panel-stats">
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="divider"></div>
+    <div class="section-title">All 300 words</div>
+    <div class="legend">
+      <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Mastered</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Learning</div>
+      <div class="legend-item"><div class="legend-dot" style="background:var(--muted2)"></div>New</div>
+    </div>
+    <div class="word-list" id="word-list"></div>
+  </div>
+</main>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════
+// WORD DATA (300 words)
+// ══════════════════════════════════════════════════════
+const A2=[
+{e:"hello",d:"السلام عليكم",r:"ssalamu alaykum",em:"👋",c:"greetings",l:"A2",x:"ssalamu alaykum labas?"},
+{e:"goodbye",d:"بسلامة",r:"bslama",em:"🚪",c:"greetings",l:"A2",x:"bslama nshoufek ghda"},
+{e:"how are you",d:"كيداير",r:"kidayer",em:"🤔",c:"greetings",l:"A2",x:"kidayer labas 'lik?"},
+{e:"my name is",d:"سميتي",r:"smiyti",em:"🏷️",c:"greetings",l:"A2",x:"smiyti Jerzay"},
+{e:"yes",d:"إيه",r:"iyeh",em:"✅",c:"basics",l:"A2",x:"iyeh ana mwafiq"},
+{e:"no",d:"لا",r:"la",em:"❌",c:"basics",l:"A2",x:"la mabghitsh"},
+{e:"please",d:"عافاك",r:"afak",em:"🙏",c:"basics",l:"A2",x:"afak 'tini lma"},
+{e:"thank you",d:"شكرا",r:"shukran",em:"💛",c:"basics",l:"A2",x:"shukran bzaf 'lik"},
+{e:"sorry",d:"سمحلي",r:"smehli",em:"😔",c:"basics",l:"A2",x:"smehli gheltit"},
+{e:"good",d:"مزيان",r:"mzyan",em:"👍",c:"basics",l:"A2",x:"had shi mzyan bzzaf"},
+{e:"bad",d:"خايب",r:"khayb",em:"👎",c:"basics",l:"A2",x:"had shi khayb"},
+{e:"I don't understand",d:"ما فهمتش",r:"ma fhemtsh",em:"😕",c:"basics",l:"A2",x:"ma fhemtsh 'awedha"},
+{e:"water",d:"الما",r:"lma",em:"💧",c:"food",l:"A2",x:"'tini kas dyal lma"},
+{e:"bread",d:"الخبز",r:"lkhobz",em:"🍞",c:"food",l:"A2",x:"shrit lkhobz mn ssuq"},
+{e:"tea",d:"أتاي",r:"atay",em:"🍵",c:"food",l:"A2",x:"bghit kas dyal atay"},
+{e:"coffee",d:"القهوة",r:"lqahwa",em:"☕",c:"food",l:"A2",x:"kanchreb lqahwa fe ssba7"},
+{e:"milk",d:"الحليب",r:"lhlib",em:"🥛",c:"food",l:"A2",x:"shrit lhlib l drari"},
+{e:"meat",d:"اللحم",r:"llhem",em:"🥩",c:"food",l:"A2",x:"bghina llhem f lghda"},
+{e:"fish",d:"الحوت",r:"lhut",em:"🐟",c:"food",l:"A2",x:"klina lhut fe lbhar"},
+{e:"egg",d:"البيضة",r:"lbida",em:"🥚",c:"food",l:"A2",x:"shwi lbidat f zzit"},
+{e:"sugar",d:"السكر",r:"ssukar",em:"🍬",c:"food",l:"A2",x:"zid ssukar f latay"},
+{e:"oil",d:"الزيت",r:"zzit",em:"🫒",c:"food",l:"A2",x:"tbakh b zzit zzitun"},
+{e:"house",d:"الدار",r:"ddar",em:"🏠",c:"places",l:"A2",x:"darti kbira bzzaf"},
+{e:"market",d:"السوق",r:"ssuq",em:"🛒",c:"places",l:"A2",x:"mshat lssuq tshri lkhdar"},
+{e:"mosque",d:"الجامع",r:"ljame'",em:"🕌",c:"places",l:"A2",x:"msha ljame' fe ssba7"},
+{e:"school",d:"المدرسة",r:"lmadrasa",em:"🏫",c:"places",l:"A2",x:"l'yalat mshaw lmadrasa"},
+{e:"hospital",d:"سبيطار",r:"sbitar",em:"🏥",c:"places",l:"A2",x:"rahu f sbitar"},
+{e:"road",d:"الطريق",r:"ttriq",em:"🛣️",c:"places",l:"A2",x:"had ttriq twil bzzaf"},
+{e:"city",d:"المدينة",r:"lmdina",em:"🏙️",c:"places",l:"A2",x:"lmdina kbira u zwina"},
+{e:"door",d:"الباب",r:"lbab",em:"🚪",c:"places",l:"A2",x:"sedd lbab afak"},
+{e:"work",d:"الخدمة",r:"lkhdma",em:"💼",c:"places",l:"A2",x:"msha lkhdma fe ssba7"},
+{e:"money",d:"الفلوس",r:"flus",em:"💰",c:"places",l:"A2",x:"ma 'ndish flus"},
+{e:"mother",d:"الأم",r:"lmma",em:"👩",c:"family",l:"A2",x:"lmma dyali kayna fe ddar"},
+{e:"father",d:"الأب",r:"bba",em:"👨",c:"family",l:"A2",x:"bba kaykhdem f lmdina"},
+{e:"son",d:"الولد",r:"lweld",em:"👦",c:"family",l:"A2",x:"lweld dyali f lmadrasa"},
+{e:"daughter",d:"البنت",r:"lbent",em:"👧",c:"family",l:"A2",x:"lbent dyali zwina"},
+{e:"brother",d:"الخوي",r:"lkhuy",em:"🧑",c:"family",l:"A2",x:"lkhuy dyali kbir"},
+{e:"sister",d:"الأخت",r:"lkht",em:"👩",c:"family",l:"A2",x:"lkht dyali sghira"},
+{e:"husband",d:"الراجل",r:"rrajel",em:"🤵",c:"family",l:"A2",x:"rrajlha mzyan"},
+{e:"wife",d:"المرا",r:"lmra",em:"👰",c:"family",l:"A2",x:"lmra dyalu zwina"},
+{e:"friend",d:"الصاحب",r:"ssaheb",em:"🤝",c:"family",l:"A2",x:"ssaheb dyali ja ldar"},
+{e:"child",d:"الدراري",r:"drari",em:"👶",c:"family",l:"A2",x:"drari kaynin fe bit"},
+{e:"one",d:"واحد",r:"wahed",em:"1️⃣",c:"numbers",l:"A2",x:"'tini wahed kilo"},
+{e:"two",d:"جوج",r:"juj",em:"2️⃣",c:"numbers",l:"A2",x:"'ndna juj drari"},
+{e:"three",d:"تلاتة",r:"tlata",em:"3️⃣",c:"numbers",l:"A2",x:"shrit tlata kilo"},
+{e:"four",d:"ربعة",r:"rb'a",em:"4️⃣",c:"numbers",l:"A2",x:"'ndi rb'a khwan"},
+{e:"five",d:"خمسة",r:"khmsa",em:"5️⃣",c:"numbers",l:"A2",x:"khmsa dyal flus"},
+{e:"ten",d:"عشرة",r:"'ashra",em:"🔟",c:"numbers",l:"A2",x:"'ashra dyal drari"},
+{e:"hundred",d:"ميا",r:"mya",em:"💯",c:"numbers",l:"A2",x:"mya dyal dirham"},
+{e:"much",d:"بزاف",r:"bzzaf",em:"🔢",c:"numbers",l:"A2",x:"kayn nas bzzaf fe ssuq"},
+{e:"a little",d:"شوية",r:"shwiya",em:"🤏",c:"numbers",l:"A2",x:"zid shwiya dyal ssukar"},
+{e:"today",d:"ليوم",r:"lyum",em:"📅",c:"time",l:"A2",x:"lyum had annhar mzyan"},
+{e:"tomorrow",d:"غدا",r:"ghda",em:"⏭️",c:"time",l:"A2",x:"ghda ghadi nmshi lmadrasa"},
+{e:"yesterday",d:"لبارح",r:"lbareh",em:"⏮️",c:"time",l:"A2",x:"lbareh klit mzyan"},
+{e:"morning",d:"الصباح",r:"ssba7",em:"🌅",c:"time",l:"A2",x:"ssba7 kanchreb lqahwa"},
+{e:"evening",d:"العشية",r:"l'shiya",em:"🌆",c:"time",l:"A2",x:"l'shiya kanqra lktab"},
+{e:"night",d:"الليل",r:"llil",em:"🌙",c:"time",l:"A2",x:"fe llil kanes"},
+{e:"week",d:"الجمعة",r:"jm'a",em:"📆",c:"time",l:"A2",x:"jm'a kamilah mdat"},
+{e:"month",d:"الشهر",r:"sshher",em:"🗓️",c:"time",l:"A2",x:"had sshher mezyan"},
+{e:"year",d:"العام",r:"l'am",em:"🎆",c:"time",l:"A2",x:"had l'am mzyan"},
+{e:"now",d:"دابا",r:"daba",em:"⏰",c:"time",l:"A2",x:"daba mshi nkhdem"},
+{e:"big",d:"كبير",r:"kbir",em:"🐘",c:"adjectives",l:"A2",x:"had lbab kbir"},
+{e:"small",d:"صغير",r:"sghir",em:"🐭",c:"adjectives",l:"A2",x:"lwalid sghir bzzaf"},
+{e:"hot",d:"سخون",r:"skhun",em:"🔥",c:"adjectives",l:"A2",x:"atay skhun bzzaf"},
+{e:"cold",d:"بارد",r:"bared",em:"🧊",c:"adjectives",l:"A2",x:"lma bared mezyan"},
+{e:"new",d:"جديد",r:"jdid",em:"✨",c:"adjectives",l:"A2",x:"shrit tomobil jdida"},
+{e:"old",d:"قديم",r:"qdim",em:"🏺",c:"adjectives",l:"A2",x:"had ddar qdima"},
+{e:"beautiful",d:"زوين",r:"zwin",em:"😍",c:"adjectives",l:"A2",x:"lmdina zwina bzzaf"},
+{e:"cheap",d:"رخيص",r:"rkhis",em:"💸",c:"adjectives",l:"A2",x:"had shi rkhis fe ssuq"},
+{e:"expensive",d:"غالي",r:"ghali",em:"💎",c:"adjectives",l:"A2",x:"had tomobil ghalia bzzaf"},
+{e:"tired",d:"عيان",r:"'yyan",em:"😴",c:"adjectives",l:"A2",x:"ana 'yyan men lkhidma"},
+{e:"eat",d:"كلا",r:"kla",em:"🍽️",c:"verbs",l:"A2",x:"klit lghda m'a lmma"},
+{e:"drink",d:"شرب",r:"shreb",em:"🥤",c:"verbs",l:"A2",x:"shrebna atay f ddar"},
+{e:"go",d:"مشى",r:"msha",em:"🚶",c:"verbs",l:"A2",x:"msha lssuq b rjlih"},
+{e:"come",d:"جا",r:"ja",em:"🏃",c:"verbs",l:"A2",x:"ja men beid"},
+{e:"see",d:"شاف",r:"shaf",em:"👁️",c:"verbs",l:"A2",x:"shaft had lfilm?"},
+{e:"know",d:"عرف",r:"'ref",em:"🧠",c:"verbs",l:"A2",x:"'ref fin kayn ssuq?"},
+{e:"want",d:"بغى",r:"bgha",em:"💭",c:"verbs",l:"A2",x:"bgha yshri tomobil jdida"},
+{e:"buy",d:"شرا",r:"shra",em:"🛍️",c:"verbs",l:"A2",x:"shra lkhobz men lferran"},
+{e:"sleep",d:"نعس",r:"n'es",em:"😴",c:"verbs",l:"A2",x:"n'es bekri llila"},
+{e:"speak",d:"هضر",r:"hdar",em:"💬",c:"verbs",l:"A2",x:"hdar m'ah bshwiya"},
+{e:"head",d:"الراس",r:"rras",em:"🗣️",c:"body",l:"A2",x:"rrassi dayr"},
+{e:"hand",d:"إيد",r:"id",em:"✋",c:"body",l:"A2",x:"ghsel idik qbel lghda"},
+{e:"eye",d:"العين",r:"l'in",em:"👁️",c:"body",l:"A2",x:"l'inan dyalu zwinin"},
+{e:"ear",d:"الودن",r:"lwden",em:"👂",c:"body",l:"A2",x:"lwden dyali dayr"},
+{e:"foot",d:"الرجل",r:"rrejl",em:"🦶",c:"body",l:"A2",x:"rrejli dayr mn lmshi"},
+{e:"heart",d:"القلب",r:"lqlb",em:"❤️",c:"body",l:"A2",x:"lqlb dyali kaydir bsur'a"},
+{e:"mouth",d:"الفم",r:"lfomm",em:"👄",c:"body",l:"A2",x:"sedd lfomm"},
+{e:"nose",d:"النيف",r:"nnif",em:"👃",c:"body",l:"A2",x:"nnif dyali kaydwwi"},
+{e:"tooth",d:"السن",r:"ssnna",em:"🦷",c:"body",l:"A2",x:"ssnna dyali dayr"},
+{e:"back",d:"الضهر",r:"ddhher",em:"🔙",c:"body",l:"A2",x:"ddhher dyali dayr men lkhidma"},
+{e:"sun",d:"الشمس",r:"shshms",em:"☀️",c:"nature",l:"A2",x:"shshms skhuna lyum"},
+{e:"rain",d:"الشتا",r:"shta",em:"🌧️",c:"nature",l:"A2",x:"shta bzzaf lbareh"},
+{e:"sea",d:"البحر",r:"lbhher",em:"🌊",c:"nature",l:"A2",x:"mshina lbhher fe ssif"},
+{e:"tree",d:"الشجرة",r:"shajra",em:"🌳",c:"nature",l:"A2",x:"shajra kbira fe ljennan"},
+{e:"sky",d:"السما",r:"ssma",em:"🌤️",c:"nature",l:"A2",x:"ssma zrqa lyum"},
+{e:"dog",d:"الكلب",r:"lkelb",em:"🐕",c:"nature",l:"A2",x:"lkelb kaynun fe lbit"},
+{e:"cat",d:"القط",r:"lqett",em:"🐱",c:"nature",l:"A2",x:"lqett kla lhut"},
+{e:"bird",d:"الطير",r:"ttir",em:"🐦",c:"nature",l:"A2",x:"ttir ghenni fe ssba7"},
+{e:"flower",d:"الوردة",r:"lwarda",em:"🌺",c:"nature",l:"A2",x:"lwarda zwina fe ljennan"},
+{e:"fire",d:"النار",r:"nar",em:"🔥",c:"nature",l:"A2",x:"hder m'a nar b'idan"},
+];
+const B1=[
+{e:"to understand",d:"فهم",r:"fhem",em:"💡",c:"verbs",l:"B1",x:"fhemt ach qalt?"},
+{e:"to explain",d:"شرح",r:"shreh",em:"📖",c:"verbs",l:"B1",x:"shreh liya had lmushkila"},
+{e:"to remember",d:"تذكر",r:"tddkker",em:"🧠",c:"verbs",l:"B1",x:"tddkkert smiytu"},
+{e:"to forget",d:"نسى",r:"nsa",em:"😶",c:"verbs",l:"B1",x:"nsit lmaw'id"},
+{e:"to think",d:"فكر",r:"fkker",em:"🤔",c:"verbs",l:"B1",x:"fkker mezyan qbel ma tjaweb"},
+{e:"to believe",d:"من",r:"mmen",em:"🙌",c:"verbs",l:"B1",x:"ma mmentsh fe had lkalam"},
+{e:"to help",d:"عاون",r:"awwen",em:"🤝",c:"verbs",l:"B1",x:"awwenni fe had lkhidma"},
+{e:"to wait",d:"تسنى",r:"tsenna",em:"⏳",c:"verbs",l:"B1",x:"tsenna shwiya afak"},
+{e:"to try",d:"حاول",r:"hawel",em:"💪",c:"verbs",l:"B1",x:"hawel dima u ma ttsellesh"},
+{e:"to find",d:"لقى",r:"lqa",em:"🔍",c:"verbs",l:"B1",x:"lqit sahibi fe ssuq"},
+{e:"to lose",d:"ضيع",r:"ddya'",em:"😰",c:"verbs",l:"B1",x:"ddya' lflus fe ssuq"},
+{e:"to choose",d:"خطر",r:"khter",em:"👆",c:"verbs",l:"B1",x:"khter wahda mnhum mezyan"},
+{e:"to change",d:"بدل",r:"beddel",em:"🔄",c:"verbs",l:"B1",x:"beddel lhwayj dyalek"},
+{e:"to leave",d:"خرج",r:"khrej",em:"🚪",c:"verbs",l:"B1",x:"khrej men ddar bekri"},
+{e:"to arrive",d:"وصل",r:"wssel",em:"🏁",c:"verbs",l:"B1",x:"wssel lmthar fe lwa't"},
+{e:"to return",d:"رجع",r:"rje'",em:"↩️",c:"verbs",l:"B1",x:"rje' men lkhdma m'yyyan"},
+{e:"to pay",d:"خلص",r:"khless",em:"💳",c:"verbs",l:"B1",x:"khlesst f lfa'tura"},
+{e:"to open",d:"حل",r:"hell",em:"🔓",c:"verbs",l:"B1",x:"hell lbab afak"},
+{e:"to close",d:"سد",r:"sedd",em:"🔒",c:"verbs",l:"B1",x:"sedd ssherjem"},
+{e:"to send",d:"صيفط",r:"sifet",em:"📤",c:"verbs",l:"B1",x:"sifet liya rissala"},
+{e:"problem",d:"مشكلة",r:"mushkila",em:"⚠️",c:"abstract",l:"B1",x:"'ndna mushkila kbira"},
+{e:"solution",d:"حل",r:"hell",em:"✅",c:"abstract",l:"B1",x:"lqina hell lmushkila"},
+{e:"idea",d:"فكرة",r:"fikra",em:"💭",c:"abstract",l:"B1",x:"'ndi fikra mzyana"},
+{e:"decision",d:"قرار",r:"qrar",em:"⚖️",c:"abstract",l:"B1",x:"ttikhed lqrar b sur'a"},
+{e:"opinion",d:"رأي",r:"ray",em:"🗣️",c:"abstract",l:"B1",x:"ash huwa rayak fe had shi?"},
+{e:"reason",d:"سبب",r:"sbab",em:"❓",c:"abstract",l:"B1",x:"ash huwa sbab had shi?"},
+{e:"news",d:"الأخبار",r:"lakhbar",em:"📰",c:"abstract",l:"B1",x:"sma'ti lakhbar lyum?"},
+{e:"advice",d:"النصيحة",r:"nsiha",em:"📝",c:"abstract",l:"B1",x:"'tini nsiha mezyana"},
+{e:"promise",d:"الوعد",r:"lw'ed",em:"🤞",c:"abstract",l:"B1",x:"hfed l'ahd dyalek"},
+{e:"luck",d:"الحظ",r:"lhezz",em:"🍀",c:"abstract",l:"B1",x:"'ndu lhezz bzzaf"},
+{e:"dream",d:"الحلم",r:"lhlem",em:"💤",c:"abstract",l:"B1",x:"'ndi hlem kbir"},
+{e:"plan",d:"الخطة",r:"lkhitta",em:"🗺️",c:"abstract",l:"B1",x:"siftu lkhitta mezyana"},
+{e:"success",d:"النجاح",r:"nnjaH",em:"🏆",c:"abstract",l:"B1",x:"nnjaH jat men lkhdma"},
+{e:"mistake",d:"الغلطة",r:"lghlta",em:"❌",c:"abstract",l:"B1",x:"dari lghlta u 'tref biha"},
+{e:"surprise",d:"المفاجأة",r:"lfaja",em:"🎉",c:"abstract",l:"B1",x:"lfaja kanet zwina"},
+{e:"happy",d:"فرحان",r:"ferhan",em:"😄",c:"emotions",l:"B1",x:"ana ferhan bzzaf lyum"},
+{e:"sad",d:"حزين",r:"hzin",em:"😢",c:"emotions",l:"B1",x:"huwa hzin 'la ma jra"},
+{e:"angry",d:"معصب",r:"m'esseb",em:"😠",c:"emotions",l:"B1",x:"m'esseb men had lkalam"},
+{e:"afraid",d:"خايف",r:"khayef",em:"😨",c:"emotions",l:"B1",x:"khayef men lmtihan"},
+{e:"surprised",d:"متفاجئ",r:"mtfaja",em:"😲",c:"emotions",l:"B1",x:"mtfaja men had lkhbar"},
+{e:"bored",d:"مزهوق",r:"mzhoq",em:"😑",c:"emotions",l:"B1",x:"mzhoq mn had lfilm"},
+{e:"proud",d:"فاخر",r:"fakher",em:"🦚",c:"emotions",l:"B1",x:"fakher b wldu"},
+{e:"worried",d:"قالقان",r:"qalqan",em:"😟",c:"emotions",l:"B1",x:"qalqan 'la lmtihan"},
+{e:"lonely",d:"وحيد",r:"wHid",em:"🌧️",c:"emotions",l:"B1",x:"kayhess b wHda"},
+{e:"comfortable",d:"مرتاح",r:"mrtah",em:"😌",c:"emotions",l:"B1",x:"ana mrtah fe ddar"},
+{e:"neighbour",d:"الجار",r:"ljar",em:"🏘️",c:"society",l:"B1",x:"ljar dyali mzyan bzzaf"},
+{e:"government",d:"الحكومة",r:"lhkuma",em:"🏛️",c:"society",l:"B1",x:"lhkuma ttikhed lqrar"},
+{e:"law",d:"القانون",r:"lqanun",em:"⚖️",c:"society",l:"B1",x:"lazem thtrem lqanun"},
+{e:"election",d:"الانتخابات",r:"lntikhbat",em:"🗳️",c:"society",l:"B1",x:"lntikhbat kanet f oktobar"},
+{e:"war",d:"الحرب",r:"lherb",em:"⚔️",c:"society",l:"B1",x:"lherb ma kayn fihash lkhir"},
+{e:"peace",d:"السلام",r:"ssalam",em:"🕊️",c:"society",l:"B1",x:"ssalam aHsan mn lherb"},
+{e:"economy",d:"الاقتصاد",r:"liqtisad",em:"📈",c:"society",l:"B1",x:"liqtisad kaytHssen shwiya"},
+{e:"education",d:"التعليم",r:"tt'lim",em:"🎓",c:"society",l:"B1",x:"tt'lim muhim bzzaf"},
+{e:"health",d:"الصحة",r:"sseHHa",em:"🏥",c:"society",l:"B1",x:"lseHHa ghaliya bla taman"},
+{e:"religion",d:"الدين",r:"ddin",em:"🕌",c:"society",l:"B1",x:"ddin muhim fe Hyatna"},
+{e:"phone",d:"التيليفون",r:"ttillifun",em:"📱",c:"modern",l:"B1",x:"nsit ttillifun fe ddar"},
+{e:"internet",d:"الأنترنيت",r:"lntirnet",em:"🌐",c:"modern",l:"B1",x:"lntirnet ma kaynsh hna"},
+{e:"computer",d:"الكمبيوتر",r:"lkumbyutr",em:"💻",c:"modern",l:"B1",x:"lkumbyutr dyali tkesser"},
+{e:"message",d:"الميساج",r:"lmisaj",em:"💬",c:"modern",l:"B1",x:"sifet liya misaj"},
+{e:"photo",d:"الصورة",r:"ssura",em:"📷",c:"modern",l:"B1",x:"dari ssura fe lhafla"},
+{e:"video",d:"الفيديو",r:"lfidyu",em:"🎬",c:"modern",l:"B1",x:"sheft lfidyu dyalek"},
+{e:"password",d:"الكود",r:"lkud",em:"🔑",c:"modern",l:"B1",x:"nsit lkud dyal lhisab"},
+{e:"application",d:"التطبيق",r:"ttTbiq",em:"📲",c:"modern",l:"B1",x:"nzzelt ttTbiq jdid"},
+{e:"electricity",d:"الكهربا",r:"lkahrba",em:"⚡",c:"modern",l:"B1",x:"lkahrba qte't f llil"},
+{e:"car",d:"الطوموبيل",r:"ttumubil",em:"🚗",c:"modern",l:"B1",x:"ttumubil dyali f lgaraj"},
+{e:"airport",d:"المطار",r:"lmtar",em:"✈️",c:"travel",l:"B1",x:"wsselt lmtar bekri"},
+{e:"ticket",d:"التيكي",r:"ttiki",em:"🎫",c:"travel",l:"B1",x:"shrit ttiki dyal ttiyara"},
+{e:"luggage",d:"الشنطة",r:"shnta",em:"🧳",c:"travel",l:"B1",x:"shnta dyali tqila bzzaf"},
+{e:"hotel",d:"الأوتيل",r:"lutil",em:"🏨",c:"travel",l:"B1",x:"bqina f lutil zwine"},
+{e:"passport",d:"الباسبور",r:"lbaspor",em:"🛂",c:"travel",l:"B1",x:"wjed lbaspor dyalek"},
+{e:"map",d:"الخريطة",r:"lkharita",em:"🗺️",c:"travel",l:"B1",x:"shef lkharita mezyan"},
+{e:"reservation",d:"الحجز",r:"lhejz",em:"📋",c:"travel",l:"B1",x:"dari lhejz f lutil"},
+{e:"journey",d:"السفر",r:"ssfr",em:"🚀",c:"travel",l:"B1",x:"ssfr kan mezyan bzzaf"},
+{e:"guide",d:"المرشد",r:"lmrshid",em:"🧭",c:"travel",l:"B1",x:"lmrshid 'arraf bina lmdina"},
+{e:"doctor",d:"الطبيب",r:"ttbib",em:"👨‍⚕️",c:"professions",l:"B1",x:"mshit l ttbib lbareh"},
+{e:"teacher",d:"الأستاد",r:"lustad",em:"👩‍🏫",c:"professions",l:"B1",x:"lustad dyali mzyan bzzaf"},
+{e:"engineer",d:"المهندس",r:"lmhends",em:"👷",c:"professions",l:"B1",x:"lmhends ban lbna"},
+{e:"lawyer",d:"المحامي",r:"lmhami",em:"⚖️",c:"professions",l:"B1",x:"lmhami dafe' 'liha"},
+{e:"police",d:"البوليس",r:"lbulis",em:"👮",c:"professions",l:"B1",x:"lbulis ja b sur'a"},
+{e:"driver",d:"السواق",r:"sswaq",em:"🚕",c:"professions",l:"B1",x:"sswaq 'ref ttruq mezyan"},
+{e:"farmer",d:"الفلاح",r:"lfllaH",em:"🌾",c:"professions",l:"B1",x:"lfllaH khdem f lferma"},
+{e:"merchant",d:"التاجر",r:"ttajer",em:"🏪",c:"professions",l:"B1",x:"ttajer bigh bzzaf"},
+{e:"journalist",d:"الصحفي",r:"sseHafi",em:"📰",c:"professions",l:"B1",x:"sseHafi kteb lmaqal"},
+{e:"cook",d:"الطباخ",r:"ttabbakh",em:"👨‍🍳",c:"professions",l:"B1",x:"ttabbakh tbakh mezyan"},
+{e:"always",d:"ديما",r:"dima",em:"♾️",c:"adverbs",l:"B1",x:"huwa dima f lwa't"},
+{e:"never",d:"عمري ما",r:"'omri ma",em:"🚫",c:"adverbs",l:"B1",x:"'omri ma ghader 'liha"},
+{e:"sometimes",d:"مرات",r:"mrrat",em:"🔂",c:"adverbs",l:"B1",x:"mrrat kankun m'yyyan"},
+{e:"together",d:"مع بعضياتنا",r:"m'a b'diyatna",em:"🤗",c:"adverbs",l:"B1",x:"khnkhdmu m'a b'diyatna"},
+{e:"maybe",d:"يمكن",r:"ymken",em:"🤷",c:"adverbs",l:"B1",x:"ymken nji ghda"},
+{e:"already",d:"ديجا",r:"deja",em:"✔️",c:"adverbs",l:"B1",x:"deja msha"},
+{e:"still",d:"مازال",r:"mazal",em:"⏸️",c:"adverbs",l:"B1",x:"mazal kayen fe ddar"},
+{e:"quickly",d:"بسرعة",r:"bsur'a",em:"⚡",c:"adverbs",l:"B1",x:"ji bsur'a afak"},
+{e:"slowly",d:"بشويا",r:"bshwiya",em:"🐢",c:"adverbs",l:"B1",x:"hder bshwiya m'ah"},
+{e:"enough",d:"بكفاية",r:"bkfaya",em:"🛑",c:"adverbs",l:"B1",x:"klit bkfaya shukran"},
+];
+const B2=[
+{e:"to negotiate",d:"تفاوض",r:"tfawed",em:"🤝",c:"verbs",l:"B2",x:"tfawedna 'la taman mezyan"},
+{e:"to convince",d:"قنع",r:"qne'",em:"💬",c:"verbs",l:"B2",x:"qne'ni b had lfikra"},
+{e:"to admit",d:"اعترف",r:"'tref",em:"🙋",c:"verbs",l:"B2",x:"lazem t'tref b lghaltat dyalek"},
+{e:"to manage",d:"دبر",r:"dber",em:"🧩",c:"verbs",l:"B2",x:"dber rasek fe had lwad'iya"},
+{e:"to insist",d:"لح",r:"lhh",em:"🔁",c:"verbs",l:"B2",x:"kaylleh 'la rayo hatta lakhir"},
+{e:"to accuse",d:"تهم",r:"tham",em:"⚖️",c:"verbs",l:"B2",x:"thamuh b shi ma darsh"},
+{e:"to replace",d:"بدل",r:"bedel",em:"🔄",c:"verbs",l:"B2",x:"bedluh b wahed jdid"},
+{e:"to warn",d:"حذر",r:"Hdder",em:"⚠️",c:"verbs",l:"B2",x:"Hddertu men had lmushkila"},
+{e:"to pretend",d:"تظاهر",r:"tddaher",em:"🎭",c:"verbs",l:"B2",x:"kayetddaher billa mrid"},
+{e:"to rely on",d:"تعمد على",r:"t'emed 'la",em:"🏗️",c:"verbs",l:"B2",x:"t'emedna 'lih bzzaf"},
+{e:"to exaggerate",d:"بالغ",r:"baleg",em:"🎢",c:"verbs",l:"B2",x:"dima kaybaleg fe kull shi"},
+{e:"to interrupt",d:"قطع الكلام",r:"qte' lkalam",em:"✋",c:"verbs",l:"B2",x:"qte'ni fe lkalam"},
+{e:"to influence",d:"أثر",r:"etther",em:"🌊",c:"verbs",l:"B2",x:"had lfilm etther fiya bzzaf"},
+{e:"to suffer",d:"عانى",r:"'ana",em:"😣",c:"verbs",l:"B2",x:"'ana men lmerd bzzaf"},
+{e:"to evaluate",d:"قيّم",r:"qyyem",em:"📊",c:"verbs",l:"B2",x:"qyyem lkhedma mezyan"},
+{e:"ambition",d:"الطموح",r:"ttmuH",em:"🚀",c:"abstract",l:"B2",x:"ttmuH dyal lwalid 'ali"},
+{e:"responsibility",d:"المسؤولية",r:"lmesuliya",em:"🎖️",c:"abstract",l:"B2",x:"had shi mesuliyti ana"},
+{e:"consequence",d:"العواقب",r:"l'waqeb",em:"🔗",c:"abstract",l:"B2",x:"fkker fe l'waqeb qbel ma tdir"},
+{e:"exception",d:"الاستثناء",r:"listithna",em:"⭐",c:"abstract",l:"B2",x:"had lhal istithna"},
+{e:"compromise",d:"التسوية",r:"tteswiya",em:"🤲",c:"abstract",l:"B2",x:"wsslu l tteswiya"},
+{e:"corruption",d:"الفساد",r:"lfesad",em:"🦠",c:"abstract",l:"B2",x:"lfesad mushkila kbira"},
+{e:"justice",d:"العدل",r:"l'adel",em:"⚖️",c:"abstract",l:"B2",x:"l'adel huwa asas kull mujtama'"},
+{e:"freedom",d:"الحرية",r:"lhurriya",em:"🕊️",c:"abstract",l:"B2",x:"lhurriya haqq dyal kull wahed"},
+{e:"inequality",d:"اللامساواة",r:"lla msawat",em:"📉",c:"abstract",l:"B2",x:"lla msawat mushkila 'alamiya"},
+{e:"privilege",d:"الامتياز",r:"limtiyaz",em:"👑",c:"abstract",l:"B2",x:"'ndu limtiyaz kbir"},
+{e:"controversy",d:"الجدال",r:"ljidal",em:"🔥",c:"abstract",l:"B2",x:"had lmawdu' fih ljidal bzzaf"},
+{e:"reform",d:"الإصلاح",r:"lislaH",em:"🔧",c:"abstract",l:"B2",x:"lislaH muhim fe lmujtama'"},
+{e:"conflict",d:"الصراع",r:"ssira'",em:"⚔️",c:"abstract",l:"B2",x:"ssira' mazal kayen"},
+{e:"impact",d:"التأثير",r:"tteethir",em:"💥",c:"abstract",l:"B2",x:"tteethir dyal had qrar kbir"},
+{e:"transition",d:"الانتقال",r:"lintiqal",em:"🌉",c:"abstract",l:"B2",x:"lintiqal kan s'ib"},
+{e:"frustrated",d:"محبط",r:"mHbbet",em:"😤",c:"nuance",l:"B2",x:"mHbbet men had lwad'iya"},
+{e:"overwhelmed",d:"مغلوب",r:"mghlub",em:"🌊",c:"nuance",l:"B2",x:"mghlub men lkhidma"},
+{e:"indifferent",d:"ما مبالي",r:"ma mubali",em:"😐",c:"nuance",l:"B2",x:"huwa ma mubali b had shi"},
+{e:"reluctant",d:"مكرها",r:"mkerhan",em:"😬",c:"nuance",l:"B2",x:"mkerhan 'la had lqrar"},
+{e:"sincere",d:"صادق",r:"sadeq",em:"💎",c:"nuance",l:"B2",x:"huwa sadeq fe klamuh"},
+{e:"arrogant",d:"متكبر",r:"mtkabber",em:"😤",c:"nuance",l:"B2",x:"ma bghitch ntkellm m mtkabbrin"},
+{e:"naive",d:"ساذج",r:"sadej",em:"🐣",c:"nuance",l:"B2",x:"huwa sadej bzzaf"},
+{e:"stubborn",d:"رأسو قاسح",r:"rasu qasH",em:"🐂",c:"nuance",l:"B2",x:"rasu qasH ma kayqbel shi"},
+{e:"hypocrite",d:"منافق",r:"mnafiq",em:"🎭",c:"nuance",l:"B2",x:"ma kan'amelhash lmnafiqa"},
+{e:"ambitious",d:"طموح",r:"tmuH",em:"🦅",c:"nuance",l:"B2",x:"huwa tmuH bzzaf"},
+{e:"despite",d:"على الرغم",r:"'la rghm",em:"↔️",c:"discourse",l:"B2",x:"'la rghm dyal lmushkila hawel"},
+{e:"however",d:"ولكن",r:"walakinn",em:"🔀",c:"discourse",l:"B2",x:"lkhidma s'iba walakinn kanfherha"},
+{e:"therefore",d:"إذن",r:"iddan",em:"➡️",c:"discourse",l:"B2",x:"ma jash iddan nmshi bwahdni"},
+{e:"furthermore",d:"علاوة على هذا",r:"'lawatan 'la hada",em:"➕",c:"discourse",l:"B2",x:"mezyan u 'lawatan 'la hada rkhis"},
+{e:"whereas",d:"في حين",r:"fi Hin",em:"🔁",c:"discourse",l:"B2",x:"huwa fariH fi Hin ana hzin"},
+{e:"consequently",d:"نتيجة لذلك",r:"natijatan l'dalek",em:"🔗",c:"discourse",l:"B2",x:"natijatan l'dalek ghadi nteksar"},
+{e:"in contrast",d:"بالمقابل",r:"bilmuqabil",em:"⚡",c:"discourse",l:"B2",x:"bilmuqabil lkhedma dyalu ahsen"},
+{e:"provided that",d:"بشرط",r:"bshrt",em:"📋",c:"discourse",l:"B2",x:"ghadi nji bshrt ma t'kher"},
+{e:"as a result",d:"على هذا الأساس",r:"'la had lasas",em:"🎯",c:"discourse",l:"B2",x:"'la had lasas ttikhed lqrar"},
+{e:"on the other hand",d:"من جهة أخرى",r:"mn jiha ukhra",em:"🔄",c:"discourse",l:"B2",x:"mn jiha ukhra kayen lkhir"},
+{e:"investment",d:"الاستثمار",r:"listithmar",em:"📈",c:"economy",l:"B2",x:"listithmar fi tt'lim muhim"},
+{e:"inflation",d:"التضخم",r:"ttdakhkhum",em:"💸",c:"economy",l:"B2",x:"ttdakhkhum zad bzzaf had l'am"},
+{e:"poverty",d:"الفقر",r:"lfqer",em:"😔",c:"economy",l:"B2",x:"lazem nqawmu lfqer"},
+{e:"budget",d:"الميزانية",r:"lmizaniya",em:"💰",c:"economy",l:"B2",x:"lmizaniya ma kifatsh"},
+{e:"tax",d:"الضريبة",r:"ddribba",em:"🧾",c:"economy",l:"B2",x:"ddribba zdat had l'am"},
+{e:"salary",d:"الراتب",r:"rrateb",em:"💵",c:"economy",l:"B2",x:"rrateb dyali ma kifash"},
+{e:"debt",d:"الدين",r:"ddin",em:"⛓️",c:"economy",l:"B2",x:"'ndu ddin kbir"},
+{e:"unemployment",d:"البطالة",r:"lbttala",em:"📉",c:"economy",l:"B2",x:"lbttala zdat bzzaf"},
+{e:"profit",d:"الربح",r:"rrbH",em:"📊",c:"economy",l:"B2",x:"lbizniss daru rrbH kbir"},
+{e:"market competition",d:"المنافسة",r:"lmnafsa",em:"🏁",c:"economy",l:"B2",x:"lmnafsa kayna bzzaf fe ssuq"},
+{e:"climate change",d:"تغير المناخ",r:"tghyyir lmnakh",em:"🌡️",c:"environment",l:"B2",x:"tghyyir lmnakh mushkila 'alamiya"},
+{e:"pollution",d:"التلوث",r:"ttlwweth",em:"🏭",c:"environment",l:"B2",x:"ttlwweth zad fe lmudun"},
+{e:"drought",d:"الجفاف",r:"ljfaf",em:"🏜️",c:"environment",l:"B2",x:"ljfaf ddar lfellaHin"},
+{e:"flood",d:"الفيضانات",r:"lfaydanat",em:"🌊",c:"environment",l:"B2",x:"lfaydanat hdmat bzzaf diyar"},
+{e:"earthquake",d:"الزلزال",r:"zzlzal",em:"🏚️",c:"environment",l:"B2",x:"zzlzal kan qwi bzzaf"},
+{e:"renewable energy",d:"الطاقة المتجددة",r:"ttaqa lmtjddda",em:"☀️",c:"environment",l:"B2",x:"ttaqa lmtjddda muhima lghda"},
+{e:"deforestation",d:"إزالة الغابات",r:"izalat lghhabat",em:"🪓",c:"environment",l:"B2",x:"izalat lghhabat mushkila kbira"},
+{e:"recycling",d:"إعادة التدوير",r:"i'adat ttdwir",em:"♻️",c:"environment",l:"B2",x:"i'adat ttdwir muhima"},
+{e:"species",d:"الأنواع",r:"lanwa'",em:"🦋",c:"environment",l:"B2",x:"bzzaf dyal lanwa' fi khatar"},
+{e:"sustainability",d:"الاستدامة",r:"listidama",em:"🌱",c:"environment",l:"B2",x:"listidama hiya lmustaqbal"},
+{e:"artificial intelligence",d:"الذكاء الاصطناعي",r:"ddkka listtna'i",em:"🤖",c:"technology",l:"B2",x:"ddkka listtna'i ghadi ybeddel lkhidma"},
+{e:"algorithm",d:"الخوارزمية",r:"lkhawarizmiya",em:"🔢",c:"technology",l:"B2",x:"lkhawarizmiya dyal had ltTbiq mezyana"},
+{e:"data",d:"المعطيات",r:"lm'ttiyat",em:"📦",c:"technology",l:"B2",x:"lm'ttiyat muhima bzzaf"},
+{e:"cybersecurity",d:"الأمن المعلوماتي",r:"lamn lm'lumatiy",em:"🔐",c:"technology",l:"B2",x:"lamn lm'lumatiy muhim lyum"},
+{e:"innovation",d:"الابتكار",r:"libtkar",em:"💡",c:"technology",l:"B2",x:"libtkar huwa asas ttqadum"},
+{e:"platform",d:"المنصة",r:"lmansa",em:"🖥️",c:"technology",l:"B2",x:"lmansa jdida u mezyana"},
+{e:"digital",d:"الرقمي",r:"rrqmi",em:"📲",c:"technology",l:"B2",x:"liqtisad rrqmi kaytHssen"},
+{e:"startup",d:"الشركة الناشئة",r:"shrika nnashi'a",em:"🚀",c:"technology",l:"B2",x:"shrika nnashi'a dyalu njhat"},
+{e:"automation",d:"الأتمتة",r:"latmata",em:"⚙️",c:"technology",l:"B2",x:"latmata ghadi tdir bzzaf khdma"},
+{e:"network",d:"الشبكة",r:"shshbka",em:"🕸️",c:"technology",l:"B2",x:"shshbka dyalu kbira"},
+{e:"tendency",d:"الميل",r:"lmil",em:"📐",c:"analysis",l:"B2",x:"kayen lmil l ttqadum"},
+{e:"pattern",d:"النمط",r:"nnmat",em:"🔲",c:"analysis",l:"B2",x:"nnmat wdeh bzzaf"},
+{e:"factor",d:"العامل",r:"l'amel",em:"🔩",c:"analysis",l:"B2",x:"had l'amel muhim bzzaf"},
+{e:"evidence",d:"الدليل",r:"ddlil",em:"🔍",c:"analysis",l:"B2",x:"wjed ddlil 'la had shi"},
+{e:"assumption",d:"الافتراض",r:"liftired",em:"💭",c:"analysis",l:"B2",x:"had liftired ghalt"},
+{e:"perspective",d:"المنظور",r:"lmandhur",em:"🔭",c:"analysis",l:"B2",x:"lmandhur dyalu mkhtalef"},
+{e:"approach",d:"المقاربة",r:"lmqarba",em:"🗂️",c:"analysis",l:"B2",x:"lmqarba dyalu jdida"},
+{e:"criterion",d:"المعيار",r:"lm'yar",em:"📏",c:"analysis",l:"B2",x:"had lm'yar muhim"},
+{e:"phenomenon",d:"الظاهرة",r:"dddhahira",em:"🌀",c:"analysis",l:"B2",x:"had ddhahira jdida"},
+{e:"implication",d:"الانعكاس",r:"linkas",em:"🌊",c:"analysis",l:"B2",x:"linkas dyal had lqrar kbir"},
+{e:"public opinion",d:"الرأي العام",r:"rray l'amm",em:"📢",c:"society2",l:"B2",x:"rray l'amm tghayyer bsur'a"},
+{e:"minority",d:"الأقلية",r:"laqaliya",em:"🫂",c:"society2",l:"B2",x:"laqaliya 'ndhum lhuquq"},
+{e:"immigration",d:"الهجرة",r:"lhejra",em:"🌍",c:"society2",l:"B2",x:"lhejra mas'ala mu'qada"},
+{e:"discrimination",d:"التمييز",r:"ttmyiz",em:"🚫",c:"society2",l:"B2",x:"ttmyiz mashi maqbul"},
+{e:"solidarity",d:"التضامن",r:"ttddamon",em:"🤜🤛",c:"society2",l:"B2",x:"ttddamon muhim fe lmujtama'"},
+{e:"heritage",d:"التراث",r:"tturath",em:"🏛️",c:"society2",l:"B2",x:"tturath lmaghribi ghni bzzaf"},
+{e:"generation",d:"الجيل",r:"ljil",em:"👴👦",c:"society2",l:"B2",x:"kull jil 'ndu lmushkilat dyalu"},
+{e:"stereotype",d:"الصورة النمطية",r:"ssura nnmtiya",em:"🪞",c:"society2",l:"B2",x:"ssura nnmtiya ghalta dima"},
+{e:"integration",d:"الاندماج",r:"lindimaj",em:"🧩",c:"society2",l:"B2",x:"lindimaj f lmujtama' s'ib"},
+{e:"diaspora",d:"الجالية",r:"ljalia",em:"✈️",c:"society2",l:"B2",x:"ljalia lmaghribiya kbira fe fransa"},
+];
+const ALL_WORDS=[...A2,...B1,...B2];
+
+// ══════════════════════════════════════════════════════
+// JW SPIRITUAL PHRASES (80 phrases across 5 categories)
+// ══════════════════════════════════════════════════════
+const JW_PHRASES = [
+// ── JEHOVAH & GOD ──
+{en:"Jehovah is the name of God",ar:"الله سمياتو يهوه",r:"Allah smiyatu Yahwa",src:"Watchtower",cat:"names-attributes",notes:"Core truth — used frequently in study articles",scripture:"Ps 83:18"},
+{en:"Jehovah loves us deeply",ar:"يهوه كيحبنا بزاف",r:"Yahwa kayhbbna bzzaf",src:"Watchtower",cat:"names-attributes",notes:"Key theme in many Watchtower articles",scripture:"1 Jn 4:8"},
+{en:"Jehovah is the Creator of all things",ar:"يهوه هو اللي خلق كل حاجة",r:"Yahwa huwa lli khleq kull Haja",src:"Watchtower",cat:"names-attributes",notes:"Opening point in many creation articles",scripture:"Rev 4:11"},
+{en:"Jehovah is our heavenly Father",ar:"يهوه هو بابانا اللي ف السما",r:"Yahwa huwa bbana lli fe ssma",src:"Watchtower",cat:"names-attributes",notes:"Warm personal relationship with God",scripture:"Mt 6:9"},
+{en:"Jehovah always keeps his promises",ar:"يهوه ديما كيوفي بوعده",r:"Yahwa dima kaywfi b wa'dih",src:"Watchtower",cat:"names-attributes",notes:"Theme of trust and faithfulness",scripture:"Nu 23:19"},
+{en:"Jehovah's name means 'He causes to become'",ar:"سمية يهوه تعني اللي كيخلي يكون",r:"smiyat Yahwa t'ani lli kaykhallik ikun",src:"Watchtower",cat:"names-attributes",notes:"Explanation of the divine name",scripture:"Ex 3:14"},
+{en:"God's word is the truth",ar:"كلام الله هو الحق",r:"kalam Allah huwa lhaqq",src:"Watchtower",cat:"names-attributes",notes:"Foundational statement in Bible studies",scripture:"Jn 17:17"},
+{en:"God sees everything we do",ar:"الله كيشوف كل شي كاندير",r:"Allah kayshuf kull shi kandiru",src:"Watchtower",cat:"names-attributes",notes:"Encourages integrity",scripture:"Pr 15:3"},
+// ── KINGDOM ──
+{en:"The Kingdom of God is the only solution",ar:"مملكة الله هي الحل الوحيد",r:"mamlakat Allah hiya lhell lwaHid",src:"Watchtower",cat:"kingdom",notes:"Central message of all JW preaching",scripture:"Dn 2:44"},
+{en:"The Kingdom will bring peace to the earth",ar:"المملكة غادي تجيب السلام للأرض",r:"lmamlaka ghadi tjib ssalam l lard",src:"Watchtower",cat:"kingdom",notes:"Hope for the future",scripture:"Ps 46:9"},
+{en:"Jesus Christ is the King of God's Kingdom",ar:"يسوع المسيح هو الملك ديال مملكة الله",r:"Yasu' lMasih huwa lmalik dyal mamlakat Allah",src:"Watchtower",cat:"kingdom",notes:"Jesus' role in the Kingdom"},
+{en:"We pray for God's Kingdom to come",ar:"كنصلو باش تجي مملكة الله",r:"kansllu bash tji mamlakat Allah",src:"Workbook",cat:"kingdom",notes:"Lord's Prayer — Matthew 6:10",scripture:"Mt 6:10"},
+{en:"The Kingdom will rule over the whole earth",ar:"المملكة غادي تحكم على كل الأرض",r:"lmamlaka ghadi tHkem 'la kull lard",src:"Watchtower",cat:"kingdom",notes:"Universal sovereignty theme",scripture:"Dn 7:14"},
+{en:"144,000 will reign with Jesus in heaven",ar:"144,000 غادي يحكمو مع يسوع ف السما",r:"144,000 ghadi yHkmu m'a Yasu' fe ssma",src:"Watchtower",cat:"kingdom",notes:"Heavenly hope",scripture:"Rev 14:1"},
+{en:"The great crowd will live on earth forever",ar:"الجموع الكبيرة غادي تعيش على الأرض للأبد",r:"ljumu' lkbira ghadi t'ish 'la lard l labad",src:"Watchtower",cat:"kingdom",notes:"Earthly hope",scripture:"Rev 7:9"},
+{en:"The time of the end has begun",ar:"آخر الزمان بدا",r:"akhir zzman bda",src:"Watchtower",cat:"kingdom",notes:"Sign of the times",scripture:"Mt 24:3"},
+// ── FIELD SERVICE ──
+{en:"Good morning, I'm one of Jehovah's Witnesses",ar:"صباح الخير، أنا واحد من شهود يهوه",r:"sba7 lkhir, ana waHed men shuhud Yahwa",src:"Field service",cat:"preaching",notes:"Standard introduction at the door"},
+{en:"I'd like to share a message from the Bible",ar:"بغيت نشارككم رسالة من الكتاب المقدس",r:"bghit nsharkum rissala mn lktab lmuqaddes",src:"Field service",cat:"preaching",notes:"Opening line for the preaching work"},
+{en:"Do you have a few minutes to talk?",ar:"عندك شوية دقيقات باش نهضر معاك؟",r:"'ndek shwiya d dqiqat bash nhder m'ak?",src:"Field service",cat:"preaching",notes:"Polite introduction"},
+{en:"This is a free Bible study",ar:"هاد الدراسة ديال الكتاب المقدس بلاش",r:"had ddrasa dyal lktab lmuqaddes blash",src:"Field service",cat:"preaching",notes:"Explaining the offer"},
+{en:"The Bible gives hope for the future",ar:"الكتاب المقدس كيعطي الأمل للمستقبل",r:"lktab lmuqaddes kay'ti lAmel l lmustaqbal",src:"Field service",cat:"preaching",notes:"Hope message — core of the good news"},
+{en:"Would you like to read this article?",ar:"بغيتي تقرأ هاد المقال؟",r:"bghiti tqra had lmaqal?",src:"Field service",cat:"preaching",notes:"Offering the Watchtower or Awake"},
+{en:"May I come back to continue our discussion?",ar:"واش يمكنلي نرجع نكمل الحديث معاك؟",r:"wash ymknnli nrje' nkemmel lhadith m'ak?",src:"Field service",cat:"preaching",notes:"Arranging a return visit"},
+{en:"The Bible teaches that God will end suffering",ar:"الكتاب المقدس كيقول أن الله غادي يبدل المعاناة",r:"lktab lmuqaddes kayqul ila Allah ghadi ibeddel lm'ana",src:"Field service",cat:"preaching",notes:"Addressing pain and suffering"},
+{en:"Many people ask: why is there so much suffering?",ar:"بزاف دالناس كيسولو: علاش كاين بزاف من المعاناة؟",r:"bzzaf d lnas kayssawlu: 'lash kayn bzzaf mn lm'ana?",src:"Field service",cat:"preaching",notes:"Opening question to engage householders"},
+{en:"The Bible's answer brings real comfort",ar:"جواب الكتاب المقدس كيجيب راحة حقيقية",r:"jwab lktab lmuqaddes kayjih raHa Hqiqiya",src:"Field service",cat:"preaching",notes:"Transition to the Bible's hope"},
+// ── BIBLE & SCRIPTURE ──
+{en:"The Bible is God's word",ar:"الكتاب المقدس هو كلام الله",r:"lktab lmuqaddes huwa kalam Allah",src:"Watchtower",cat:"bible-study",notes:"Foundation of all Bible discussions",scripture:"2 Ti 3:16"},
+{en:"Let's read this scripture together",ar:"خلينا نقرأو هاد الآية مع بعضياتنا",r:"khallina nqraw had laya m'a b'diyatna",src:"Bible study",cat:"bible-study",notes:"Standard phrase during a study"},
+{en:"What does this Bible verse mean to you?",ar:"أشنو كيعني ليك هاد المقطع من الكتاب المقدس؟",r:"ashnu kay'ni lik had lmaqta' mn lktab lmuqaddes?",src:"Bible study",cat:"bible-study",notes:"Encouraging personal reflection"},
+{en:"The Bible was written by many inspired men",ar:"الكتاب المقدس كتبو بزاف ديال الناس اللي الله أوحى إليهم",r:"lktab lmuqaddes ktbu bzzaf d lnas lli Allah awHa ilihum",src:"Watchtower",cat:"bible-study",notes:"Explaining biblical inspiration",scripture:"2 Pe 1:21"},
+{en:"This prophecy was fulfilled exactly as written",ar:"هاد النبوءة تحققات بدقة كما كتبات",r:"had nnbu'a tHaqqaqat b diqa kma ktbat",src:"Watchtower",cat:"bible-study",notes:"Pointing to fulfilled prophecy"},
+{en:"The original language of this passage is Hebrew",ar:"اللغة الأصلية ديال هاد المقطع هي العبرية",r:"llugha lasliya dyal had lmaqta' hiya l'ibriya",src:"Watchtower",cat:"bible-study",notes:"Deeper study point"},
+{en:"Jesus quoted from the scriptures often",ar:"يسوع كيقتبس من الكتاب المقدس بزاف",r:"Yasu' kaytiqtbes mn lktab lmuqaddes bzzaf",src:"Workbook",cat:"bible-study",notes:"Example of using scripture in preaching",scripture:"Mt 4:4"},
+{en:"The Bible's moral standards protect us",ar:"مبادئ الكتاب المقدس كيحمينا",r:"mabadi' lktab lmuqaddes kayHmina",src:"Watchtower",cat:"bible-study",notes:"Practical benefit of Bible principles"},
+// ── MEETING & WORSHIP ──
+{en:"We meet together to encourage one another",ar:"كنتجمعو مع بعضياتنا باش نشجعو بعضنا",r:"kanjtm'u m'a b'diyatna bash nshejj'u b'dna",src:"Workbook",cat:"meeting",notes:"Purpose of congregation meetings",scripture:"Heb 10:24-25"},
+{en:"This week's Watchtower study is on faith",ar:"دراسة برج المراقبة ديال هاد الأسبوع على الإيمان",r:"drasa burej lmraqaba dyal had lisbu' 'la liman",src:"Meeting",cat:"meeting",notes:"Introducing the Watchtower study"},
+{en:"The meeting starts at half past seven",ar:"الاجتماع كيبدا فنص الثمانية",r:"lijtima' kaybda f nss ttmanya",src:"Meeting",cat:"meeting",notes:"Practical meeting information"},
+{en:"Brothers and sisters, let's open with a prayer",ar:"إخوانا وأخواتنا، خلينا نبدأو بصلاة",r:"ikhwana w akhawatna, khallina nbdaw b ssalat",src:"Meeting",cat:"meeting",notes:"Opening a meeting or study"},
+{en:"The public talk is about the resurrection",ar:"الخطبة العلنية على القيامة",r:"lkhotba l'alniya 'la lqiyama",src:"Meeting",cat:"meeting",notes:"Weekly meeting format",scripture:"Jn 5:28-29"},
+{en:"Let's apply what we learned today in our lives",ar:"خلينا نطبقو اللي تعلمنا ليوم ف حياتنا",r:"khallina nttebbqu lli t'allimna lyum f Hyatna",src:"Workbook",cat:"meeting",notes:"Conclusion of a meeting part"},
+{en:"Our next congregation meeting is on Monday",ar:"الاجتماع الجاي ديال الجماعة غادي يكون نهار التنين",r:"lijtima' ljay dyal ljama'a ghadi ikun nhar ttnayn",src:"Meeting",cat:"meeting",notes:"Announcing meeting schedule"},
+{en:"Thank you for your comment",ar:"شكرا على تعليقك",r:"shukran 'la ta'liqek",src:"Meeting",cat:"meeting",notes:"Response to a comment at the meeting"},
+// ── FAITH & SPIRITUAL QUALITIES ──
+{en:"Faith means trusting in what we cannot see",ar:"الإيمان هو الثقة ف اللي ما كانشوفوش",r:"liman huwa ttiqa f lli ma kanshufush",src:"Watchtower",cat:"faith-qualities",notes:"Definition of faith",scripture:"Heb 11:1"},
+{en:"We must pray to Jehovah every day",ar:"خاصنا نصليو ل يهوه كل يوم",r:"khasna nslliw l Yahwa kull yum",src:"Watchtower",cat:"faith-qualities",notes:"Daily prayer habit",scripture:"1 Th 5:17"},
+{en:"Humility is a quality Jehovah loves",ar:"التواضع هي صفة يهوه كيحبها",r:"ttawadu' hiya sefa Yahwa kayhebha",src:"Watchtower",cat:"faith-qualities",notes:"Character development theme"},
+{en:"We show love for our neighbor by our actions",ar:"كنبينو محبتنا لجارنا بأعمالنا",r:"kanbinu maHabbatna l jarna b a'malina",src:"Watchtower",cat:"faith-qualities",notes:"Practical love in action",scripture:"Jas 2:17"},
+{en:"Jehovah will strengthen us in difficult times",ar:"يهوه غادي يقوينا ف الأوقات الصعيبة",r:"Yahwa ghadi iqwwina f lawqat ssa'iba",src:"Watchtower",cat:"faith-qualities",notes:"Encouragement during trials",scripture:"Ph 4:13"},
+{e:"to preach",ar:"خدمة التبشير",r:"khdmat ttbshir",src:"Field service",cat:"preaching",en:"to preach / the ministry",notes:"The preaching work — used constantly in field service"},
+{en:"We are grateful for all that Jehovah has given us",ar:"كنشكرو الله على كل ما عطانا",r:"kanshkru Allah 'la kull ma 'tana",src:"Watchtower",cat:"faith-qualities",notes:"Gratitude theme",scripture:"Ps 100:4"},
+{en:"Endurance brings a reward from Jehovah",ar:"الصبر كيجيب أجرة من يهوه",r:"ssbar kayjib ajra mn Yahwa",src:"Watchtower",cat:"faith-qualities",notes:"Encouragement to endure",scripture:"Jas 1:4"},
+{en:"We put Jehovah first in our lives",ar:"كنخليو يهوه الأول ف حياتنا",r:"kankhliw Yahwa lawwal f Hyatna",src:"Watchtower",cat:"faith-qualities",notes:"Spiritual priorities",scripture:"Mt 6:33"},
+{en:"Jehovah's holy spirit helps us understand the truth",ar:"روح الله المقدسة كتعاوننا باش نفهمو الحق",r:"ruH Allah lmuqaddesa kt'awwenna bash nfhmu lhaqq",src:"Watchtower",cat:"faith-qualities",notes:"Role of holy spirit in study",scripture:"Jn 16:13"},
+// ── RESURRECTION & HOPE ──
+{en:"The dead will be resurrected to life on earth",ar:"الأموات غادي يقوموا من الموت للحياة على الأرض",r:"lamwat ghadi iqumu mn lmut llHyat 'la lard",src:"Watchtower",cat:"hope",notes:"Hope for dead loved ones",scripture:"Jn 5:28"},
+{en:"There will be no more sickness or death",ar:"ما غاديش يكون مرض ولا موت",r:"ma ghadish ikun mrad wla mut",src:"Watchtower",cat:"hope",notes:"Paradise hope",scripture:"Rev 21:4"},
+{en:"The earth will become a paradise",ar:"الأرض غادي تولي جنة",r:"lard ghadi twlli jnna",src:"Watchtower",cat:"hope",notes:"Future paradise earth",scripture:"Lk 23:43"},
+{en:"Armageddon will bring an end to wickedness",ar:"هرمجدون غادي يخلص الشر",r:"Harmajedon ghadi ikhless shsherr",src:"Watchtower",cat:"hope",notes:"God's war against evil",scripture:"Rev 16:16"},
+{en:"We have a wonderful hope for the future",ar:"عندنا أمل رائع للمستقبل",r:"'ndna Amel ra'i' l lmustaqbal",src:"Watchtower",cat:"hope",notes:"Encouragement message",scripture:"Jer 29:11"},
+{en:"Jesus died for our sins",ar:"يسوع مات على خطايانا",r:"Yasu' mat 'la khtayyana",src:"Watchtower",cat:"hope",notes:"Ransom sacrifice",scripture:"Jn 3:16"},
+{en:"The ransom sacrifice gives us hope of everlasting life",ar:"فدية يسوع كتعطينا الأمل ف الحياة الأبدية",r:"fdiyat Yasu' kt'tina lAmel f lHyat labadiya",src:"Watchtower",cat:"hope",notes:"Core teaching on the ransom",scripture:"Ro 6:23"},
+{en:"One day we will see our deceased loved ones again",ar:"نهار من النهار غادي نشوفو ناسنا اللي ماتو",r:"nhar mn nnhar ghadi nshwfu nasna lli matu",src:"Field service",cat:"hope",notes:"Comforting message for the bereaved"},
+];
+
+const JW_CATS = [
+  {id:"all", label:"All"},
+  {id:"names-attributes", label:"🕊️ God's Name"},
+  {id:"kingdom", label:"👑 Kingdom"},
+  {id:"preaching", label:"🚪 Field Service"},
+  {id:"bible-study", label:"📖 Bible Study"},
+  {id:"meeting", label:"🏛️ Meetings"},
+  {id:"faith-qualities", label:"💎 Faith"},
+  {id:"hope", label:"🌅 Hope"},
+];
+
+// ══════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════
+let currentLevel='all';
+let xp=parseInt(localStorage.getItem('dxp3')||'0');
+let wordStatus=JSON.parse(localStorage.getItem('dst3')||'{}');
+let jwStatus=JSON.parse(localStorage.getItem('jwst')||'{}');
+let fcIndex=0,fcWords=[],fcFlipped=false;
+let qCorrect=0,qWrong=0,qStreak=0,qAnswered=false,qWord=null,qOpts=[];
+let fibList=[],fibIdx=0,fibCur=null;
+let sbWords=[],sbIdx=0;
+let jwCat='all',jwMode='browse',jwFlipList=[],jwFlipIdx=0,jwFlipFlipped=false;
+let jwPracticeList=[],jwPracticeIdx=0;
+
+function saveState(){localStorage.setItem('dxp3',xp);localStorage.setItem('dst3',JSON.stringify(wordStatus));localStorage.setItem('jwst',JSON.stringify(jwStatus));}
+function getFiltered(){return currentLevel==='all'?ALL_WORDS:ALL_WORDS.filter(w=>w.l===currentLevel);}
+function getJWFiltered(){return jwCat==='all'?JW_PHRASES:JW_PHRASES.filter(p=>p.cat===jwCat);}
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function addXP(n){xp+=n;saveState();document.getElementById('xpCount').textContent=xp;document.getElementById('xpFill').style.width=Math.min(xp%100,100)+'%';}
+
+function showPanel(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  if(btn)btn.classList.add('active');
+  const lr=document.getElementById('levelRow');
+  lr.style.display=id==='jw'?'none':'flex';
+  if(id==='stats')renderStats();
+  if(id==='jw')renderJW();
+}
+function setLevel(lvl,btn){
+  currentLevel=lvl;
+  document.querySelectorAll('.lvl-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  initFC();initQuiz();initFIB();initSB();
+}
+
+// FLASHCARDS
+function initFC(){fcWords=shuffle(getFiltered());fcIndex=0;fcFlipped=false;renderFC();}
+function renderFC(){
+  if(!fcWords.length)return;
+  const w=fcWords[fcIndex];
+  document.getElementById('fc-emoji').textContent=w.em;
+  document.getElementById('fc-word').textContent=w.e;
+  document.getElementById('fc-cat').textContent=w.c+' · '+w.l;
+  document.getElementById('fc-arabic').textContent=w.d;
+  document.getElementById('fc-roman').textContent=w.r;
+  document.getElementById('fc-en-back').textContent=w.e;
+  document.getElementById('fc-cat2').textContent=w.c+' · '+w.l;
+  document.getElementById('fc-prog').textContent='Card '+(fcIndex+1)+' / '+fcWords.length;
+  document.getElementById('fcCard').classList.remove('flipped');
+  fcFlipped=false;
+  const known=Object.values(wordStatus).filter(s=>s==='known').length;
+  document.getElementById('fc-known-bar').textContent=known+' / '+ALL_WORDS.length+' mastered';
+}
+function flipCard(){document.getElementById('fcCard').classList.toggle('flipped');fcFlipped=!fcFlipped;}
+function rateCard(knew){
+  const w=fcWords[fcIndex];
+  wordStatus[w.e+w.l]=knew?'known':'learning';
+  if(knew)addXP(10);
+  saveState();fcIndex=(fcIndex+1)%fcWords.length;renderFC();
+}
+function shuffleFC(){fcWords=shuffle(fcWords);fcIndex=0;renderFC();}
+function resetFC(){initFC();}
+
+// QUIZ
+function initQuiz(){qCorrect=0;qWrong=0;qStreak=0;updateQScore();nextQuiz();}
+function updateQScore(){
+  document.getElementById('q-correct').textContent=qCorrect;
+  document.getElementById('q-wrong').textContent=qWrong;
+  document.getElementById('q-streak').textContent=qStreak;
+}
+function nextQuiz(){
+  qAnswered=false;
+  const words=getFiltered();
+  qWord=words[Math.floor(Math.random()*words.length)];
+  document.getElementById('q-emoji').textContent=qWord.em;
+  document.getElementById('q-sub').textContent='"'+qWord.e+'"';
+  document.getElementById('q-feedback').style.display='none';
+  document.getElementById('q-next').style.display='none';
+  let opts=[qWord];
+  while(opts.length<4){const r=words[Math.floor(Math.random()*words.length)];if(!opts.find(o=>o.e===r.e))opts.push(r);}
+  opts=shuffle(opts);qOpts=opts;
+  document.getElementById('q-options').innerHTML=opts.map((o,i)=>
+    `<button class="quiz-opt" id="qo${i}" onclick="answerQuiz(${i},${opts.indexOf(qWord)})">${o.r}<br><small style="color:var(--muted);font-size:11px">${o.d}</small></button>`
+  ).join('');
+}
+function answerQuiz(chosen,correctIdx){
+  if(qAnswered)return;qAnswered=true;
+  for(let i=0;i<4;i++){const b=document.getElementById('qo'+i);if(b){b.disabled=true;if(i===correctIdx)b.classList.add('correct');}}
+  const fb=document.getElementById('q-feedback');
+  if(chosen===correctIdx){
+    qCorrect++;qStreak++;const bonus=qStreak>=3;addXP(bonus?20:10);
+    fb.className='quiz-feedback good';fb.textContent=bonus?'🔥 '+qStreak+' streak! +20 XP':'✓ Correct! +10 XP';
+    wordStatus[qWord.e+qWord.l]='known';
+  } else {
+    const cb=document.getElementById('qo'+chosen);if(cb)cb.classList.add('wrong');
+    qWrong++;qStreak=0;fb.className='quiz-feedback bad';
+    fb.textContent='✗ Answer: '+qWord.r+' — '+qWord.d;
+    wordStatus[qWord.e+qWord.l]='learning';
+  }
+  saveState();updateQScore();fb.style.display='block';document.getElementById('q-next').style.display='block';
+}
+
+// FILL IN THE BLANK
+function buildFIB(){return shuffle(getFiltered()).slice(0,40).map(w=>({w,blank:w.r,sentence:w.x.replace(w.r,'______')}));}
+function initFIB(){fibList=buildFIB();fibIdx=0;renderFIB();}
+function renderFIB(){
+  fibCur=fibList[fibIdx%fibList.length];
+  document.getElementById('fib-sentence').textContent=fibCur.sentence;
+  document.getElementById('fib-en-hint').textContent='English: "'+fibCur.w.e+'" · '+fibCur.w.l;
+  document.getElementById('fib-result').innerHTML='';
+  const inp=document.getElementById('fib-input');
+  inp.value='';inp.className='fib-input';inp.placeholder='Type the missing word...';
+}
+function checkFIB(){
+  const val=document.getElementById('fib-input').value.trim().toLowerCase();
+  const correct=fibCur.blank.toLowerCase();
+  const inp=document.getElementById('fib-input');
+  const res=document.getElementById('fib-result');
+  const ok=val===correct||(correct.includes(val)&&val.length>=3);
+  if(ok){inp.classList.add('correct');res.innerHTML='<span style="color:var(--green)">✓ Correct! "'+fibCur.blank+'" ('+fibCur.w.d+')</span>';addXP(15);wordStatus[fibCur.w.e+fibCur.w.l]='known';saveState();}
+  else{inp.classList.add('wrong');res.innerHTML='<span style="color:var(--red)">✗ Answer: <strong>'+fibCur.blank+'</strong> = '+fibCur.w.d+'</span>';wordStatus[fibCur.w.e+fibCur.w.l]='learning';saveState();}
+}
+function showFIBHint(){const s=fibCur.blank;document.getElementById('fib-input').placeholder=s[0]+'_'.repeat(Math.max(s.length-1,1));}
+function nextFIB(){fibIdx++;if(fibIdx%fibList.length===0)fibList=buildFIB();renderFIB();}
+
+// SENTENCE BUILDER
+function initSB(){sbWords=shuffle(getFiltered());sbIdx=0;renderSB();}
+function renderSB(){
+  const w=sbWords[sbIdx%sbWords.length];
+  document.getElementById('sb-emoji-word').textContent=w.em+' '+w.e;
+  document.getElementById('sb-arabic').textContent=w.d;
+  document.getElementById('sb-roman').textContent=w.r;
+  document.getElementById('sb-en').textContent='meaning: '+w.e+' · level: '+w.l;
+  document.getElementById('sb-input').value='';
+  document.getElementById('sb-feedback-area').innerHTML='';
+}
+function nextSBWord(){sbIdx++;renderSB();}
+function showSBExample(){
+  const w=sbWords[sbIdx%sbWords.length];
+  document.getElementById('sb-feedback-area').innerHTML=`<div class="sb-feedback"><div class="fb-label">Example</div><div style="font-size:15px;color:var(--gold-light);margin-bottom:4px">${w.x}</div><div style="font-size:12px;color:var(--muted)">${w.d}</div></div>`;
+}
+async function submitSentence(){
+  const w=sbWords[sbIdx%sbWords.length];
+  const sentence=document.getElementById('sb-input').value.trim();
+  if(!sentence)return;
+  document.getElementById('sb-feedback-area').innerHTML=`<div class="sb-feedback"><div class="sb-loading"><span>AI is reading your sentence</span><div class="dot-anim"><span></span><span></span><span></span></div></div></div>`;
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:`You are a warm Moroccan Darija tutor. Student learning Darija (level ${w.l}) used the word "${w.e}" (Darija: ${w.r} / ${w.d}). Their sentence: "${sentence}". Respond ONLY in this JSON (no markdown): {"score":1-10,"verdict":"short encouraging sentence","correction":"corrected romanized Darija or 'Perfect!'","arabic":"corrected Arabic script","tip":"one short tip"}`}]})});
+    const data=await resp.json();
+    const fb=JSON.parse(data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim());
+    const sc=fb.score>=7?'score-good':fb.score>=4?'score-ok':'score-bad';
+    addXP(fb.score*5);
+    document.getElementById('sb-feedback-area').innerHTML=`<div class="sb-feedback"><div class="fb-label">AI Feedback</div><div class="fb-score ${sc}">${fb.score}/10 — ${fb.verdict}</div>${fb.correction!=='Perfect!'?`<div style="margin-bottom:6px"><span style="color:var(--muted);font-size:12px">Correction: </span><span style="color:var(--gold-light)">${fb.correction}</span></div>`:'<div style="color:var(--green);margin-bottom:6px">✓ Perfect!</div>'}${fb.arabic?`<div style="direction:rtl;font-size:15px;margin-bottom:6px;color:var(--muted)">${fb.arabic}</div>`:''}<div style="font-size:13px;color:var(--muted);border-top:1px solid var(--border);padding-top:8px;margin-top:4px">💡 ${fb.tip}</div><div style="font-size:12px;color:var(--gold-dim);margin-top:6px">+${fb.score*5} XP earned</div></div>`;
+  }catch(e){document.getElementById('sb-feedback-area').innerHTML=`<div class="sb-feedback"><div style="color:var(--red)">Could not get AI feedback. Try again.</div></div>`;}
+}
+
+// ══════════════════════════════════════════════════════
+// JW SPIRITUAL SECTION
+// ══════════════════════════════════════════════════════
+function renderJW(){
+  // build cat buttons
+  document.getElementById('jw-cats').innerHTML=JW_CATS.map(c=>
+    `<button class="jw-cat-btn${c.id===jwCat?' active':''}" onclick="setJWCat('${c.id}',this)">${c.label}</button>`
+  ).join('');
+  if(jwMode==='browse')renderBrowse();
+  else if(jwMode==='flip')initJWFlip();
+  else initJWPractice();
+}
+
+function setJWCat(id,btn){
+  jwCat=id;
+  document.querySelectorAll('.jw-cat-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  if(jwMode==='browse')renderBrowse();
+  else if(jwMode==='flip')initJWFlip();
+  else initJWPractice();
+}
+
+function setJWMode(mode,btn){
+  jwMode=mode;
+  document.querySelectorAll('.jw-mode-btn').forEach(b=>b.classList.remove('active'));
+  if(btn)btn.classList.add('active');
+  document.getElementById('jw-browse').style.display=mode==='browse'?'block':'none';
+  document.getElementById('jw-flip').style.display=mode==='flip'?'block':'none';
+  document.getElementById('jw-practice').style.display=mode==='practice'?'block':'none';
+  if(mode==='browse')renderBrowse();
+  else if(mode==='flip')initJWFlip();
+  else initJWPractice();
+}
+
+// BROWSE
+function renderBrowse(){
+  const q=(document.getElementById('jw-search')||{value:''}).value.toLowerCase();
+  const list=getJWFiltered().filter(p=>!q||p.en.toLowerCase().includes(q)||p.r.toLowerCase().includes(q));
+  document.getElementById('jw-count').textContent=list.length+' phrases';
+  document.getElementById('jw-browse-list').innerHTML=list.map((p,i)=>{
+    const key=p.en.slice(0,20);
+    const status=jwStatus[key]||'new';
+    const dot=status==='known'?'✓':status==='learning'?'~':'';
+    return`<div class="jw-phrase-card" id="jpc${i}" onclick="toggleJWCard(${i},this)">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="jw-phrase-source">${p.src} · ${JW_CATS.find(c=>c.id===p.cat)?.label||p.cat}</div>
+        <span style="font-size:11px;color:var(--teal-dim)">${dot}</span>
+      </div>
+      <div class="jw-phrase-arabic">${p.ar}</div>
+      <div class="jw-phrase-roman">${p.r}</div>
+      <div class="jw-phrase-en">${p.en}</div>
+      <div class="jw-phrase-expand">
+        <div class="jw-phrase-notes">${p.notes||''}</div>
+        ${p.scripture?`<div class="jw-phrase-scripture">📖 ${p.scripture}</div>`:''}
+        <div style="display:flex;gap:8px;margin-top:10px">
+          <button style="padding:5px 12px;border-radius:8px;border:1px solid var(--green);background:transparent;color:var(--green);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif" onclick="event.stopPropagation();markJW('${key}','known',${i})">✓ Learned</button>
+          <button style="padding:5px 12px;border-radius:8px;border:1px solid var(--gold-dim);background:transparent;color:var(--gold-light);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif" onclick="event.stopPropagation();markJW('${key}','learning',${i})">↺ Review</button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleJWCard(i,el){el.classList.toggle('expanded');}
+
+function markJW(key,status,i){
+  jwStatus[key]=status;
+  if(status==='known')addXP(20);
+  saveState();
+  renderBrowse();
+}
+
+// FLIP CARDS
+function initJWFlip(){
+  jwFlipList=shuffle(getJWFiltered());
+  jwFlipIdx=0;jwFlipFlipped=false;
+  renderJWFlip();
+}
+function renderJWFlip(){
+  if(!jwFlipList.length)return;
+  const p=jwFlipList[jwFlipIdx];
+  document.getElementById('jw-flip-src').textContent=p.src+' · '+(JW_CATS.find(c=>c.id===p.cat)?.label||p.cat);
+  document.getElementById('jw-flip-en').textContent=p.en;
+  document.getElementById('jw-flip-arabic').textContent=p.ar;
+  document.getElementById('jw-flip-roman').textContent=p.r;
+  document.getElementById('jw-flip-notes').textContent=(p.notes||'')+(p.scripture?' — '+p.scripture:'');
+  document.getElementById('jw-flip-prog').textContent='Phrase '+(jwFlipIdx+1)+' / '+jwFlipList.length;
+  document.getElementById('jwFlipCard').classList.remove('flipped');
+  jwFlipFlipped=false;
+}
+function flipJWCard(){document.getElementById('jwFlipCard').classList.toggle('flipped');jwFlipFlipped=!jwFlipFlipped;}
+function rateJW(knew){
+  const p=jwFlipList[jwFlipIdx];
+  const key=p.en.slice(0,20);
+  jwStatus[key]=knew?'known':'learning';
+  if(knew)addXP(20);
+  saveState();
+  jwFlipIdx=(jwFlipIdx+1)%jwFlipList.length;
+  renderJWFlip();
+}
+
+// PRACTICE (AI)
+function initJWPractice(){
+  jwPracticeList=shuffle(getJWFiltered());
+  jwPracticeIdx=0;
+  renderJWPractice();
+}
+function renderJWPractice(){
+  const p=jwPracticeList[jwPracticeIdx%jwPracticeList.length];
+  document.getElementById('jp-en').textContent=p.en;
+  document.getElementById('jp-src').textContent=p.src+(p.scripture?' · '+p.scripture:'');
+  document.getElementById('jp-input').value='';
+  document.getElementById('jp-feedback').innerHTML='';
+}
+function nextJWPractice(){jwPracticeIdx++;renderJWPractice();}
+async function submitJWPractice(){
+  const p=jwPracticeList[jwPracticeIdx%jwPracticeList.length];
+  const sentence=document.getElementById('jp-input').value.trim();
+  if(!sentence)return;
+  document.getElementById('jp-feedback').innerHTML=`<div class="sb-feedback"><div class="sb-loading"><span>Checking your Darija</span><div class="dot-anim"><span></span><span></span><span></span></div></div></div>`;
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:`You are a warm Moroccan Darija tutor helping a Jehovah's Witness student learn spiritual Darija phrases. The student was asked to write this phrase in Darija: "${p.en}". The correct answer is: romanized: "${p.r}" / Arabic: "${p.ar}". Student wrote: "${sentence}". Give feedback in this EXACT JSON (no markdown): {"score":1-10,"verdict":"short encouraging sentence","correction":"corrected romanized Darija or 'Perfect!'","arabic":"correct Arabic","tip":"one short practical tip about this phrase"}`}]})});
+    const data=await resp.json();
+    const fb=JSON.parse(data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim());
+    const sc=fb.score>=7?'score-good':fb.score>=4?'score-ok':'score-bad';
+    addXP(fb.score*5);
+    const key=p.en.slice(0,20);
+    if(fb.score>=7)jwStatus[key]='known'; else jwStatus[key]='learning';
+    saveState();
+    document.getElementById('jp-feedback').innerHTML=`<div class="sb-feedback"><div class="fb-label">AI Feedback</div><div class="fb-score ${sc}">${fb.score}/10 — ${fb.verdict}</div>${fb.correction!=='Perfect!'?`<div style="margin-bottom:6px"><span style="color:var(--muted);font-size:12px">Correct phrase: </span><span style="color:var(--teal)">${fb.correction}</span></div>`:'<div style="color:var(--green);margin-bottom:6px">✓ Perfect Darija!</div>'}<div style="direction:rtl;font-size:16px;margin-bottom:8px;color:var(--gold-light)">${fb.arabic}</div><div style="font-size:13px;color:var(--muted);border-top:1px solid var(--border);padding-top:8px">💡 ${fb.tip}</div><div style="font-size:12px;color:var(--teal-dim);margin-top:6px">+${fb.score*5} XP earned</div></div>`;
+  }catch(e){document.getElementById('jp-feedback').innerHTML=`<div class="sb-feedback"><div style="color:var(--red)">Could not get AI feedback. Try again.</div></div>`;}
+}
+
+// STATS
+function renderStats(){
+  const total=ALL_WORDS.length;
+  const known=ALL_WORDS.filter(w=>wordStatus[w.e+w.l]==='known').length;
+  const learning=ALL_WORDS.filter(w=>wordStatus[w.e+w.l]==='learning').length;
+  const a2k=A2.filter(w=>wordStatus[w.e+w.l]==='known').length;
+  const b1k=B1.filter(w=>wordStatus[w.e+w.l]==='known').length;
+  const b2k=B2.filter(w=>wordStatus[w.e+w.l]==='known').length;
+  const jwKnown=Object.values(jwStatus).filter(s=>s==='known').length;
+  document.getElementById('stats-grid').innerHTML=`
+    <div class="stat-card"><div class="stat-val">${known}</div><div class="stat-lbl">Words mastered</div><div class="stat-bar"><div class="stat-bar-fill" style="width:${(known/total*100).toFixed(0)}%"></div></div></div>
+    <div class="stat-card"><div class="stat-val">${xp}</div><div class="stat-lbl">Total XP</div><div class="stat-bar"><div class="stat-bar-fill" style="width:${Math.min(xp/1000*100,100).toFixed(0)}%"></div></div></div>
+    <div class="stat-card"><div class="stat-val">${jwKnown}/${JW_PHRASES.length}</div><div class="stat-lbl">🕊️ Spiritual phrases</div><div class="stat-bar"><div class="stat-bar-fill" style="background:var(--teal);width:${(jwKnown/JW_PHRASES.length*100).toFixed(0)}%"></div></div></div>
+    <div class="stat-card"><div class="stat-val">${a2k}/100</div><div class="stat-lbl">A2 mastered</div><div class="stat-bar"><div class="stat-bar-fill" style="width:${a2k}%"></div></div></div>
+    <div class="stat-card"><div class="stat-val">${b1k}/100</div><div class="stat-lbl">B1 mastered</div><div class="stat-bar"><div class="stat-bar-fill" style="width:${b1k}%"></div></div></div>
+    <div class="stat-card"><div class="stat-val">${b2k}/100</div><div class="stat-lbl">B2 mastered</div><div class="stat-bar"><div class="stat-bar-fill" style="width:${b2k}%"></div></div></div>`;
+  document.getElementById('word-list').innerHTML=ALL_WORDS.map(w=>{
+    const s=wordStatus[w.e+w.l]||'new';
+    return`<div class="word-pill"><span class="pill-em">${w.em}</span><div class="pill-info"><div class="pill-en">${w.e}</div><div class="pill-roman">${w.r}</div></div><span class="pill-lvl">${w.l}</span><span class="pill-status ${s}"></span></div>`;
+  }).join('');
+}
+
+// BOOT
+document.getElementById('xpCount').textContent=xp;
+document.getElementById('xpFill').style.width=Math.min(xp%100,100)+'%';
+initFC();initQuiz();initFIB();initSB();
+</script>
+</body>
+</html>
